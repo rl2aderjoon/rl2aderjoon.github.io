@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="ko" data-design="particles">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>포트폴리오 읽기 시안 · 장효준</title>
+  <link rel="stylesheet" href="./assets/fonts/line-seed.css">
+<style>
+*{box-sizing:border-box}
+:root{
+  font-family:"LINE Seed",system-ui,sans-serif;color:#231e2d;background:#fdfbff;
+  --outer:#fdfbff;--paper:#fdfbff;--ink:#231e2d;--muted:#645a70;--accent:#633d94;
+  --line:#e1d9e9;--mast:#f0e9fa;--mast-ink:#231e2d;--mast-muted:#645a70;
+  --measure:740px;--edge:clamp(21px,5vw,80px);
+  --cord:repeating-linear-gradient(90deg,#fff4 0px,#fff7 1px,transparent 2px 4px,#34204918 5px 6px,#34204930 7px,transparent 8px);
+  --weft:repeating-linear-gradient(0deg,transparent 0px 2px,#39244e0c 3px,#fff3 4px);
+}
+body{margin:0;background:var(--outer);color:var(--ink)}
+a{color:inherit;text-underline-offset:.25em}
+button{font:inherit}
+button:focus-visible,a:focus-visible{outline:2px solid #8159b0;outline-offset:4px}
+[hidden]{display:none!important}
+.compare{position:sticky;top:0;z-index:5;background:#25212b;color:#fff;border-bottom:1px solid #fff2}
+.compare-inner{max-width:1440px;margin:auto;padding:10px var(--edge);display:flex;gap:18px;align-items:center;justify-content:space-between}
+.compare-label{font-size:13px;font-weight:650;white-space:nowrap;color:#e1d9eb}
+.choices{display:flex;gap:4px;flex-wrap:wrap}
+.choices button,.replay{border:1px solid transparent;border-radius:5px;background:transparent;color:#ece7f2;padding:8px 11px;min-height:36px;cursor:pointer;white-space:nowrap;font-size:13px}
+.choices button span{display:inline-block;margin-right:6px;color:#d2abd6;font-size:11px;font-variant-numeric:tabular-nums}
+.choices button:hover,.replay:hover{background:#ffffff19}
+.choices button[aria-pressed="true"]{background:#ece3f7;color:#241d2f}
+.choices button[aria-pressed="true"] span{color:#654282}
+.replay{border-color:#ffffff45}
+.replay[hidden]{display:block!important;visibility:hidden}
+.mast{background:var(--mast);color:var(--mast-ink);position:relative;isolation:isolate}
+.mast-inner,.headline,.footer-inner{max-width:1440px;margin-inline:auto;padding-inline:var(--edge)}
+.identity{min-height:58px;display:flex;align-items:center;justify-content:space-between;gap:18px;border-bottom:1px solid currentColor;border-color:color-mix(in srgb,currentColor 17%,transparent)}
+.identity a{text-decoration:none;font-size:14px;font-weight:650}
+.identity .back{color:var(--mast-muted);font-weight:530}
+.identity a:hover,.footer-inner a:hover{text-decoration:underline}
+.masthead{padding-top:clamp(36px,5vw,70px);padding-bottom:22px}
+.masthead strong{display:block;font-size:clamp(27px,4.3vw,55px);font-weight:590;line-height:1.05;letter-spacing:-.062em}
+.masthead p{margin:12px 0 0;color:var(--mast-muted);font-size:clamp(14px,1.6vw,17px)}
+.band{display:block;position:relative;height:9px;background:var(--accent);overflow:hidden}
+#particle-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+[data-design="particles"] .band{background:radial-gradient(ellipse,#7244a1 55%,transparent 72%) 0 0 / 5px 4px,#d7c4eb}
+[data-design="particles"] .mast[data-paint] .band{background:#d7c4eb22}
+main{background:var(--paper)}
+.headline{padding-top:clamp(40px,5.6vw,78px);padding-bottom:clamp(30px,4vw,55px)}
+.headline-inner{border-bottom:1px solid var(--line);padding-bottom:clamp(28px,4vw,52px)}
+.headline h1{max-width:1060px;font-size:clamp(34px,5.8vw,78px);font-weight:720;line-height:1.1;letter-spacing:-.056em;margin:0;word-break:keep-all;overflow-wrap:anywhere}
+.meta{margin:22px 0 0;display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;color:var(--muted);font-size:15px}
+.meta span + span::before{content:"";display:inline-block;width:4px;height:4px;border-radius:50%;background:currentColor;vertical-align:middle;margin-right:16px}
+.story-wrap{position:relative;width:calc(100% - var(--edge) * 2);max-width:var(--measure);margin-inline:auto;padding:0 0 clamp(66px,8vw,112px)}
+.story{font-size:clamp(16px,1.65vw,19px);line-height:1.77;letter-spacing:-.016em;word-break:keep-all;overflow-wrap:anywhere}
+.story section{scroll-margin-top:95px}
+.story section+section{margin-top:46px}
+.story h2{font-size:clamp(25px,3vw,34px);line-height:1.22;font-weight:710;letter-spacing:-.04em;margin:0 0 14px}
+.story p{margin:0}
+.story p+p{margin-top:13px}
+figure{margin:23px 0 0}
+figure img{display:block;width:min(100%,510px);height:auto;border-radius:3px}
+figcaption{margin-top:8px;color:var(--muted);font-size:14px}
+code{font:650 .9em "LINE Seed",sans-serif;padding:.12em .3em;background:color-mix(in srgb,var(--accent) 9%,transparent);border-radius:3px}
+.metric{margin:22px 0 0;padding:17px 0 0;border-top:1px solid var(--line)}
+.metric dt{font-size:14px;color:var(--muted)}
+.metric dd{font-size:clamp(26px,4vw,40px);font-weight:690;color:var(--accent);letter-spacing:-.04em;margin:0}
+.contents{display:none}
+footer{border-top:1px solid var(--line);background:var(--paper)}
+.footer-inner{min-height:70px;display:flex;align-items:center;justify-content:space-between;gap:16px;color:var(--muted);font-size:14px}
+.footer-inner a{text-decoration:none}
+
+[data-design="corduroy"]{
+  --outer:#e5daf3;--paper:#f1eaf7;--mast:#deccec;--line:#ccb9da;
+  --ink:#2e2037;--muted:#685371;--accent:#68417c
+}
+[data-design="corduroy"] .mast{background-image:var(--weft),var(--cord)}
+[data-design="corduroy"] .band{height:14px;background:var(--weft),var(--cord),#68417c}
+[data-design="corduroy"] main,[data-design="corduroy"] footer{background-image:repeating-linear-gradient(90deg,transparent 0 6px,#6040730a 7px,transparent 8px)}
+[data-design="corduroy"] .masthead strong{font-weight:700}
+
+[data-design="linen"]{
+  --outer:#f3eee5;--paper:#fcf7ed;--mast:#eadfcf;--mast-ink:#382921;--mast-muted:#685346;
+  --ink:#382921;--muted:#69564a;--accent:#88573e;--line:#e2d1bb;--measure:700px
+}
+[data-design="linen"] .mast{
+  background-image:repeating-linear-gradient(0deg,#6744311a 0 1px,transparent 1px 4px,#fff5 4px 5px),
+    repeating-linear-gradient(90deg,#67443112 0 1px,transparent 1px 3px,#fff6 3px 4px)
+}
+[data-design="linen"] .band{height:13px;background:repeating-linear-gradient(90deg,#68402d50 0 1px,transparent 1px 4px),#aa7858;border-block:2px solid #88573e}
+[data-design="linen"] .identity{border-bottom-style:dashed}
+[data-design="linen"] .headline h1{font-weight:670}
+[data-design="linen"] figure img{padding:6px;background:#fffaf2;border:1px solid #e2d1bb}
+
+[data-design="velvet"]{
+  --outer:#fcf9fd;--paper:#fcf9fd;--mast:#382641;--mast-ink:#fff2fa;--mast-muted:#e6c8e4;
+  --ink:#302335;--muted:#6b5b70;--accent:#754879;--line:#e2d6e6
+}
+[data-design="velvet"] .mast{
+  background-image:radial-gradient(ellipse at 22% 7%,#9a6a9880,transparent 72%),
+    repeating-linear-gradient(0deg,transparent 0px 2px,#160c1a44 3px,#fff1 4px),
+    repeating-linear-gradient(90deg,transparent 0 5px,#160c1a33 7px,#fff1 8px,transparent 10px)
+}
+[data-design="velvet"] .band{height:5px;background:#c88fb7}
+[data-design="velvet"] .headline{padding-top:clamp(39px,5vw,68px)}
+[data-design="velvet"] .masthead{padding-block:clamp(37px,5vw,69px)}
+[data-design="velvet"] .masthead strong{font-weight:630}
+
+[data-design="seam"]{
+  --outer:#e3daee;--paper:#fffdfa;--mast:#f1eaf8;--mast-ink:#342740;--mast-muted:#645670;
+  --ink:#2a2530;--muted:#615665;--accent:#694680;--line:#e6dce9;--measure:720px
+}
+[data-design="seam"] .sheet{max-width:1370px;margin:auto;border-inline:1px solid #cbb9dc;box-shadow:0 0 28px #3b225212}
+[data-design="seam"] body{background-image:var(--cord)}
+[data-design="seam"] .band{height:16px;background:var(--cord),#ae91c8}
+[data-design="seam"] .band::after{content:"";position:absolute;inset:7px 0 auto;border-top:1px dashed #f7efff}
+[data-design="seam"] .headline h1{max-width:950px}
+@media(min-width:1120px){
+  [data-design="seam"] .contents{display:block;position:absolute;top:4px;right:100%;width:155px;margin-right:26px;padding-left:13px;border-left:1px dashed #bba6c8;color:var(--muted);font-size:13px}
+  .contents strong{display:block;margin-bottom:9px;color:var(--ink)}
+  .contents a{display:block;text-decoration:none;line-height:1.4;padding:6px 0}
+  .contents a:hover{text-decoration:underline}
+}
+@media(max-width:850px){
+  .compare-inner{gap:8px 12px;flex-wrap:wrap}
+  .choices{order:3;flex-basis:100%}
+  .choices button{padding-inline:7px}
+}
+@media(max-width:560px){
+  .compare-inner{padding-block:6px}
+  .choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+  .choices button{text-align:left}
+  .choices button,.replay{min-height:44px}
+  .story section{scroll-margin-top:168px}
+  .meta{margin-top:16px}
+}
+</style>
+</head>
+<body>
+<header class="compare">
+  <div class="compare-inner">
+    <span class="compare-label">읽기 화면 시안</span>
+    <div class="choices" role="group" aria-label="읽기 화면 시안 선택">
+      <button type="button" data-option="particles" aria-pressed="true"><span>01</span>파티클 선</button>
+      <button type="button" data-option="corduroy" aria-pressed="false"><span>02</span>코듀로이</button>
+      <button type="button" data-option="linen" aria-pressed="false"><span>03</span>린넨</button>
+      <button type="button" data-option="velvet" aria-pressed="false"><span>04</span>어두운 원단</button>
+      <button type="button" data-option="seam" aria-pressed="false"><span>05</span>스티치</button>
+    </div>
+    <button class="replay" type="button">↻ 전환 다시 보기</button>
+  </div>
+</header>
+
+<div class="sheet">
+  <header class="mast">
+    <div class="mast-inner">
+      <div class="identity">
+        <a href="./">Jang HyoJoon</a>
+        <a class="back" href="./">← 프로젝트</a>
+      </div>
+      <div class="masthead">
+        <strong>프로젝트 기록</strong>
+        <p>장효준이 설계하고 실험한 것들</p>
+      </div>
+      <div class="band" aria-hidden="true"></div>
+    </div>
+    <canvas id="particle-canvas" aria-hidden="true" hidden></canvas>
+  </header>
+
+  <main id="article">
+    <article aria-labelledby="article-title">
+      <header class="headline">
+        <div class="headline-inner">
+          <h1 id="article-title">삐용, 실내를 순찰하는 로봇을 만들다</h1>
+          <div class="meta"><span>2026.07–08</span><span>장효준</span><span>팀 프로젝트</span></div>
+        </div>
+      </header>
+      <div class="story-wrap">
+        <nav class="contents" aria-label="이 글의 목차">
+          <strong>이 글의 목차</strong>
+          <a href="#intro">들어가며</a>
+          <a href="#chassis">차체와 전원 설계</a>
+          <a href="#drive">주행이 끊긴 이유</a>
+          <a href="#measurement">측정 결과</a>
+        </nav>
+        <div class="story">
+          <section id="intro">
+            <h2>들어가며</h2>
+            <p>삐용은 실내 지도를 만들고 지정된 지점을 순찰하는 로봇입니다. 카메라가 화재나 연기를 감지하면 관제 화면에 알립니다.</p>
+            <p>저는 차체와 전원 배선, ESP32 펌웨어를 맡았습니다. 이 글에서는 차체를 어떻게 설계했고, 순찰 중에 주행이 끊기는 원인을 어떻게 찾았는지 정리했습니다.</p>
+          </section>
+          <section id="chassis">
+            <h2>차체와 전원 설계</h2>
+            <p>센서, 연산 장치, 전원 부품을 나눠 장착할 수 있도록 3단 차체를 설계했습니다. 무납땜 전원 배선을 구성하고, ESP32에서 바퀴 속도를 제어하는 펌웨어를 작성했습니다.</p>
+            <figure>
+              <img src="./assets/media/bbiyong-shell.jpg" alt="흰색 외장 커버와 전면 카메라를 장착한 삐용" width="666" height="525" loading="lazy">
+              <figcaption>외장 커버와 전면 카메라를 장착한 삐용</figcaption>
+            </figure>
+          </section>
+          <section id="drive">
+            <h2>주행이 끊긴 이유</h2>
+            <p>바퀴 움직임을 추정하는 <code>/odom</code>의 발행 빈도가 9.9Hz까지 떨어졌습니다. 같은 컴퓨터에서 실행한 라이다의 <code>/scan</code>과 비교해, 열화상 센서를 읽는 코드가 ESP32의 속도 제어 루프를 막고 있음을 확인했습니다.</p>
+          </section>
+          <section id="measurement">
+            <h2>측정 결과</h2>
+            <p>카메라 노드의 인코딩 경로를 바꿔 CPU 사용률을 줄였습니다. 영상 해상도는 640×480에서 1080p 30fps로 올렸습니다.</p>
+            <dl class="metric"><dt>카메라 노드 CPU 사용률</dt><dd>113.95% → 26.38%</dd></dl>
+          </section>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <footer><div class="footer-inner"><a href="./">← 프로젝트로 돌아가기</a><span>장효준</span></div></footer>
+</div>
+
+<script>
+const root = document.documentElement;
+const options = [...document.querySelectorAll("[data-option]")];
+const replay = document.querySelector(".replay");
+const mast = document.querySelector(".mast");
+const band = document.querySelector(".band");
+const canvas = document.querySelector("#particle-canvas");
+const ink = canvas.getContext("2d");
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const snapshot = new Image();
+const colors = ["#372154", "#633a8f", "#8959ae", "#a67ec1", "#c2a4d8"];
+let particles = [];
+let frame = 0;
+let progress = 1;
+
+function sampleRover() {
+  const source = document.createElement("canvas");
+  source.width = snapshot.naturalWidth;
+  source.height = snapshot.naturalHeight;
+  const pixels = source.getContext("2d", { willReadFrequently: true });
+  pixels.drawImage(snapshot, 0, 0);
+  // The left edge contains the project menu in the original image.
+  const { data } = pixels.getImageData(124, 112, 338, 262);
+  for (let y = 0; y < 262; y += 2) {
+    for (let x = 0; x < 338; x += 2) {
+      const offset = (y * 338 + x) * 4;
+      const red = data[offset], green = data[offset + 1], blue = data[offset + 2];
+      if (green > 159 || blue - green < 25) continue;
+      particles.push({ x: x / 338, y: y / 262, color: Math.min(4, Math.max(0, Math.floor((red - 40) / 31))) });
+    }
+  }
+  particles.sort((a, b) => a.x - b.x || a.y - b.y);
+}
+
+function draw(value) {
+  if (!particles.length || !ink) return;
+  const scale = Math.min(devicePixelRatio || 1, 2);
+  const bounds = mast.getBoundingClientRect();
+  const seam = band.getBoundingClientRect();
+  const width = Math.round(bounds.width * scale);
+  const height = Math.round(bounds.height * scale);
+  if (canvas.width !== width || canvas.height !== height) {
+    canvas.width = width;
+    canvas.height = height;
+  }
+  canvas.hidden = false;
+  mast.dataset.paint = "";
+  ink.setTransform(scale, 0, 0, scale, 0, 0);
+  ink.clearRect(0, 0, bounds.width, bounds.height);
+
+  const eased = value * value * (3 - 2 * value);
+  const spread = Math.sin(eased * Math.PI);
+  const roverWidth = Math.min(220, bounds.width * .24);
+  const roverHeight = roverWidth * .775;
+  const roverX = bounds.width - roverWidth - Math.max(25, bounds.width * .09);
+  const roverY = Math.max(29, seam.top - bounds.top - roverHeight - 15);
+  const lineY = seam.top - bounds.top;
+  const radius = Math.max(.6, Math.min(1.5, seam.width / 850));
+  colors.forEach((color, bucket) => {
+    ink.fillStyle = color;
+    ink.beginPath();
+    particles.forEach((point, index) => {
+      if (point.color !== bucket) return;
+      const fromX = roverX + point.x * roverWidth;
+      const fromY = roverY + point.y * roverHeight;
+      const toX = seam.left - bounds.left + index / (particles.length - 1) * (seam.width - 2);
+      const toY = lineY + 1 + ((index * 619) % 997) / 997 * (seam.height - 2);
+      const x = fromX + (toX - fromX) * eased + Math.sin(index * 3.8) * 35 * spread;
+      const y = fromY + (toY - fromY) * eased - Math.sin(index * 8.3) * 38 * spread;
+      ink.moveTo(x + radius, y);
+      ink.arc(x, y, radius, 0, Math.PI * 2);
+    });
+    ink.fill();
+  });
+}
+
+function play() {
+  cancelAnimationFrame(frame);
+  if (!particles.length || reducedMotion.matches) {
+    progress = 1;
+    draw(progress);
+    return;
+  }
+  const start = performance.now();
+  function advance(now) {
+    progress = Math.min(1, Math.max(0, (now - start - 200) / 1100));
+    draw(progress);
+    if (progress < 1) frame = requestAnimationFrame(advance);
+  }
+  advance(start);
+}
+
+function select(design, updateUrl = true) {
+  cancelAnimationFrame(frame);
+  root.dataset.design = design;
+  const animate = design === "particles";
+  options.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.option === design)));
+  replay.hidden = !animate;
+  if (animate) play();
+  else {
+    canvas.hidden = true;
+    delete mast.dataset.paint;
+  }
+  if (updateUrl) {
+    const url = new URL(location.href);
+    url.searchParams.set("view", design);
+    history.replaceState(null, "", url);
+  }
+}
+
+options.forEach(button => button.addEventListener("click", () => select(button.dataset.option)));
+replay.addEventListener("click", () => {
+  window.scrollTo({ top: 0, behavior: "instant" });
+  play();
+});
+new ResizeObserver(() => {
+  if (root.dataset.design === "particles") draw(progress);
+}).observe(mast);
+reducedMotion.addEventListener("change", () => {
+  if (root.dataset.design === "particles") play();
+});
+
+const requested = new URL(location.href).searchParams.get("view");
+select(options.some(button => button.dataset.option === requested) ? requested : "particles", false);
+snapshot.onload = () => {
+  sampleRover();
+  if (root.dataset.design === "particles") play();
+};
+snapshot.src = "./assets/media/bbiyong-particle-preview.jpg";
+</script>
+</body>
+</html>
