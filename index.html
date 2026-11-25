@@ -4,15 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>장효준 · 포트폴리오</title>
+  <link rel="stylesheet" href="./assets/fonts/line-seed.css">
   <style>
-    @font-face {
-      font-family: Pretendard;
-      src: url("./assets/fonts/PretendardVariable.woff2") format("woff2");
-      font-weight: 100 900;
-      font-display: swap;
-    }
     * { box-sizing: border-box; }
-    :root { font-family: Pretendard, sans-serif; color: #211b34; background: #ddd5fa; }
+    :root { font-family: "LINE Seed", sans-serif; color: #211b34; background: #ddd5fa; }
     body { margin: 0; }
     main {
       --inset-block: clamp(23px, 5vh, 56px);
@@ -33,7 +28,7 @@
       inset-block-start: var(--inset-block); inset-inline-start: var(--inset-inline);
       min-height: 44px; padding: 0; border: 0; background: none;
       color: inherit; cursor: pointer; text-align: left;
-      font: 700 clamp(14px, 1.5vw, 18px)/1.2 Pretendard, sans-serif;
+      font: 700 clamp(14px, 1.5vw, 18px)/1.2 "LINE Seed", sans-serif;
     }
     .reading-toggle {
       position: absolute; z-index: 2; inset-inline-start: 50%;
@@ -46,12 +41,12 @@
       width: 20px; height: 22px;
       animation: chevron-bob 2.6s ease-in-out infinite;
     }
-    .reading-toggle[aria-expanded="true"] .footer-chevrons { animation: none; transform: rotate(180deg); }
+    main[data-reading] .reading-toggle { display: none; }
     @keyframes chevron-bob {
       0%, 100% { transform: translateY(2px); }
       50% { transform: translateY(-3px); }
     }
-    nav {
+    main > nav {
       position: relative; z-index: 1; display: grid; width: fit-content;
       align-self: center; justify-items: start;
       row-gap: clamp(16px, 2vw, 24px);
@@ -59,7 +54,7 @@
     .project {
       display: block; min-height: 44px; padding: 3px 0; border: 0;
       background: none; color: var(--muted); text-align: left;
-      font: 500 clamp(18px, 2.1vw, 28px)/1.2 Pretendard, sans-serif;
+      font: 500 clamp(18px, 2.1vw, 28px)/1.2 "LINE Seed", sans-serif;
       letter-spacing: -.02em; cursor: pointer;
       text-shadow: 0 0 8px var(--surface), 0 0 3px var(--surface);
     }
@@ -67,10 +62,10 @@
     .project[aria-pressed="true"] { font-weight: 650; }
     .open-project {
       position: absolute; z-index: 0; inset: 0 auto auto 0; padding: 0; border: 0;
-      border-radius: 12px; color: inherit; background: transparent; cursor: zoom-in;
+      border-radius: 12px; color: inherit; background: transparent; cursor: pointer;
     }
     .home-name:focus-visible, .project:focus-visible, .open-project:focus-visible,
-    .close-detail:focus-visible, .reading-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+    .back-project:focus-visible, .reading-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
     .stage { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; }
     .stage canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
     .stage .fallback {
@@ -78,75 +73,107 @@
       max-height: 72vh; object-fit: contain; margin-left: 12vw;
     }
     .stage [hidden] { display: none; }
-    main[data-reading] nav {
+    main::before {
+      content: ""; position: absolute; inset: 0; z-index: -1;
+      background: linear-gradient(180deg, var(--surface) 0, var(--surface) 130px,
+        color-mix(in srgb, var(--surface) 23%, #fff) 570px);
+      opacity: 0; transition: opacity 680ms ease;
+    }
+    main[data-reading] { display: block; }
+    main[data-reading]::before { opacity: 1; }
+    main[data-reading] > .home-name, main[data-reading] > nav { z-index: 2; }
+    main[data-reading] > nav {
       position: absolute; inset-block-start: var(--inset-block); inset-inline-end: var(--inset-inline);
-      display: flex; gap: clamp(10px, 2.3vw, 24px);
+      display: flex; gap: clamp(16px, 3vw, 39px);
     }
-    main[data-reading] nav .project { font-size: clamp(13px, 1.8vw, 18px); }
+    main[data-reading] :is(.home-name, .project) {
+      font-size: clamp(17px, 1.65vw, 21px); letter-spacing: .035em;
+    }
+    main[data-reading] .stage { bottom: auto; height: max(100svh, 440px); }
     main[data-reading] .stage .fallback { visibility: hidden; }
-    main[data-reading] .stage[data-fallback]::before {
-      content: ""; position: absolute;
-      inset: max(100px, 13svh) max(19px, calc((100% - 715px) / 2)) max(85px, 12svh);
-      border-inline: 3px dotted var(--muted);
-    }
     .inline-reading {
-      position: absolute; z-index: 1; inset-inline-start: 50%;
-      inset-block: max(83px, 12svh) max(76px, 11svh);
-      width: min(660px, calc(100% - 80px));
-      padding: clamp(14px, 4vh, 36px) clamp(10px, 2vw, 24px);
-      transform: translateX(-50%); overflow-y: auto; overscroll-behavior: contain;
-      scrollbar-width: thin; scrollbar-color: var(--muted) transparent;
-    }
-    .inline-reading:not([hidden]) { animation: reading-in 380ms 175ms ease-out both; }
-    @keyframes reading-in {
-      from { opacity: 0; }
-      to { opacity: 1; }
+      position: relative; z-index: 1;
+      padding-block: clamp(89px, 13svh, 152px) clamp(45px, 8vw, 106px);
     }
     .inline-reading:focus { outline: none; }
+    .reading-heading-particles {
+      position: absolute; z-index: 1; inset: 0 0 auto; width: 100%; pointer-events: none;
+    }
+    main[data-particle-heading] :is(.home-name, .project, .reading-header h1, .reading-meta) {
+      color: transparent; text-shadow: none;
+    }
+    main[data-particle-heading] :is(.home-name, .project):focus-visible { outline-color: var(--ink); }
+    main[data-particle-heading] :is(.reading-header h1, .reading-meta) ::selection,
+    main[data-particle-heading] .reading-header h1::selection { color: var(--ink); background: var(--surface); }
+    @media (forced-colors: none) {
+      @supports (background-clip: text) or (-webkit-background-clip: text) {
+        main[data-reading][data-corduroy] .reading-header h1 {
+          background: var(--ink) url("./assets/media/corduroy-title.png?v=relief") 0 0 / clamp(96px, 10vw, 132px) auto repeat;
+          filter: drop-shadow(0 .65px 0 #140b238c) drop-shadow(0 1.5px 1px #140b2344);
+          -webkit-background-clip: text;
+          background-clip: text;
+          -webkit-text-fill-color: transparent;
+        }
+        main[data-reading][data-corduroy] .reading-header h1::selection {
+          -webkit-text-fill-color: var(--ink);
+          background: var(--surface);
+        }
+      }
+    }
+    .reading-header { padding-top: clamp(25px, 4vw, 47px); }
     .inline-reading h1 {
-      margin: 0 0 7px; font-size: clamp(32px, 5.2vw, 54px);
-      font-weight: 690; letter-spacing: -.035em; line-height: 1.12;
+      max-width: 1060px; margin: 0; text-wrap: balance;
+      font-size: clamp(40px, 5.7vw, 86px); letter-spacing: .022em; line-height: 1.15;
+      font-weight: 730; word-break: keep-all; overflow-wrap: anywhere;
     }
-    .inline-reading .reading-subtitle { color: var(--muted); margin: 0 0 20px; }
-    .inline-reading p, .inline-reading li {
-      font-size: clamp(16px, 2vw, 18px); line-height: 1.65; word-break: keep-all; overflow-wrap: anywhere;
+    .reading-meta {
+      display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 19px 0 0;
+      color: var(--muted); font-size: clamp(17px, 1.45vw, 19px); letter-spacing: .035em;
     }
-    .inline-reading .detail-image {
-      width: min(100%, 390px); max-height: none; margin-top: 20px; border-radius: 10px;
+    .reading-divider { height: 10px; }
+    .reading-divider--body { height: 6px; margin-top: clamp(21px, 3vw, 42px); }
+    main:has(.stage[data-fallback]) .reading-divider {
+      background: radial-gradient(ellipse, var(--muted) 43%, transparent 72%) 0 center / 6px 5px repeat-x;
     }
-    .project-detail {
-      width: min(720px, calc(100% - 32px)); max-height: calc(100dvh - 32px);
-      padding: 0; border: 0; border-radius: 18px;
-      color: #25212a; background: #fbf9f6;
-      overscroll-behavior: contain;
+    .reading-body {
+      width: min(100%, 740px); margin: clamp(33px, 6vw, 82px) auto 0;
+      font-size: clamp(16px, 1.6vw, 19px); line-height: 1.76;
+      letter-spacing: -.012em; word-break: keep-all; overflow-wrap: anywhere;
     }
-    .project-detail::backdrop { background: #19141c9e; }
-    .detail-header {
-      position: sticky; top: 0; display: flex; justify-content: space-between;
-      align-items: flex-start; gap: 12px; padding: clamp(20px, 4vw, 32px);
-      background: #fbf9f6;
+    .inline-reading:not([hidden]) .reading-body { animation: reading-in 430ms 140ms ease-out both; }
+    .inline-reading:not([hidden]) .reading-body { animation-delay: 290ms; }
+    @keyframes reading-in { from { opacity: 0; transform: translateY(12px); } }
+    .reading-body [data-project-sections],
+    .reading-body section + section { margin-top: clamp(38px, 5vw, 58px); }
+    .reading-body h2 {
+      margin: 0 0 .47em; font-size: clamp(25px, 3vw, 33px);
+      letter-spacing: -.04em; line-height: 1.22;
     }
-    .detail-header h1 { margin: 0; font-size: clamp(24px, 4vw, 38px); letter-spacing: -.035em; }
-    .detail-header p { margin: 5px 0 0; color: #59535e; font-size: 15px; }
-    .close-detail {
-      width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
-      background: transparent; color: inherit; cursor: pointer;
-      font: 400 26px/1 Pretendard, sans-serif;
+    .reading-body p { margin: 0; }
+    .reading-body p + p { margin-top: .78em; }
+    .reading-body figure { margin: 26px 0 0; }
+    .reading-body img {
+      display: block; width: auto; max-width: 100%; max-height: 540px;
+      aspect-ratio: auto; border-radius: 5px;
     }
-    .close-detail:hover { background: #eae5e8; }
-    .detail-content { padding: 0 clamp(20px, 4vw, 32px) clamp(20px, 4vw, 32px); }
-    .detail-content p { margin: 0 0 20px; font-size: 16px; line-height: 1.5; word-break: keep-all; }
-    .detail-image { display: block; width: 100%; max-height: 55dvh; object-fit: contain; background: #eee9e9; }
-    .detail-image[hidden] { display: none; }
-    .detail-steps { margin: 0; padding: 0 0 0 1.3em; }
-    .detail-steps li + li { margin-top: 9px; }
+    .reading-body figcaption { margin-top: 7px; color: var(--muted); font-size: 14px; }
+    .reading-body code { font-family: inherit; padding: .15em .3em; background: color-mix(in srgb, var(--surface) 58%, transparent); }
+    .reading-result { margin: 22px 0 0; border-top: 1px solid color-mix(in srgb, var(--ink) 18%, transparent); padding-top: 15px; }
+    .reading-result dt { color: var(--muted); font-size: 14px; }
+    .reading-result dd { margin: 0; font-size: clamp(25px, 3vw, 36px); font-weight: 690; letter-spacing: -.045em; }
+    .back-project {
+      display: inline-block; margin-top: 48px; padding: 12px 0; color: var(--ink);
+      font-size: 15px; font-weight: 620; text-underline-offset: .25em;
+    }
     @media (max-width: 600px) {
       .stage .fallback { width: 86vw; }
+      main[data-reading] > nav { inset-block-start: calc(var(--inset-block) + 46px); inset-inline: var(--inset-inline); }
+      .inline-reading { padding-top: 107px; }
     }
     @media (prefers-reduced-motion: reduce) {
-      main { transition: none; }
-      .footer-chevrons { animation: none; }
-      .inline-reading:not([hidden]) { animation: none; }
+      main, main::before { transition: none; }
+      .footer-chevrons,
+      .inline-reading:not([hidden]) .reading-body { animation: none; }
     }
   </style>
   <script type="importmap">
@@ -159,18 +186,28 @@
     <div class="stage" role="img" aria-label="입자로 그린 삐용 차체">
       <canvas class="fallback" width="620" height="440" aria-hidden="true" hidden></canvas>
     </div>
-    <button class="open-project" type="button" aria-haspopup="dialog" aria-controls="project-detail" hidden></button>
+    <canvas class="reading-heading-particles" aria-hidden="true" hidden></canvas>
+    <button class="open-project" type="button" aria-expanded="false" aria-controls="inline-reading" hidden></button>
     <nav aria-label="프로젝트">
       <button class="project" type="button" data-project="bbiyong" aria-pressed="true">삐용</button>
       <button class="project" type="button" data-project="gabolle" aria-pressed="false">가볼래</button>
       <button class="project" type="button" data-project="robotable" aria-pressed="false">로보터블</button>
     </nav>
     <article class="inline-reading" id="inline-reading" aria-labelledby="reading-title" tabindex="-1" hidden>
-      <h1 id="reading-title" data-project-title></h1>
-      <p class="reading-subtitle" data-project-subtitle></p>
-      <p data-project-description></p>
-      <img class="detail-image" alt="" hidden>
-      <ol class="detail-steps" hidden></ol>
+      <div class="reading-divider" aria-hidden="true"></div>
+      <header class="reading-header">
+        <h1 id="reading-title" data-project-title></h1>
+        <p class="reading-meta"><span data-project-date></span><span aria-hidden="true">·</span><span>장효준</span></p>
+      </header>
+      <div class="reading-divider reading-divider--body" aria-hidden="true"></div>
+      <div class="reading-body">
+        <section>
+          <h2>들어가며</h2>
+          <p data-project-description></p>
+        </section>
+        <div data-project-sections></div>
+        <a class="back-project" href="./">← 프로젝트 화면으로</a>
+      </div>
     </article>
     <button class="reading-toggle" type="button" aria-label="프로젝트 글 열기"
             aria-expanded="false" aria-controls="inline-reading">
@@ -180,22 +217,49 @@
       </svg>
     </button>
   </main>
-  <dialog class="project-detail" id="project-detail" aria-labelledby="detail-title" aria-describedby="detail-description">
-    <header class="detail-header">
-      <div>
-        <h1 id="detail-title" data-project-title></h1>
-        <p data-project-subtitle></p>
-      </div>
-      <form method="dialog">
-        <button class="close-detail" type="submit" aria-label="상세 닫기" autofocus>×</button>
-      </form>
-    </header>
-    <div class="detail-content">
-      <p id="detail-description" data-project-description></p>
-      <img class="detail-image" alt="" hidden>
-      <ol class="detail-steps" hidden></ol>
-    </div>
-  </dialog>
-  <script type="module" src="./home.js?v=reading"></script>
+  <template id="reading-bbiyong">
+    <section>
+      <h2>차체와 전원 설계</h2>
+      <p>센서와 연산 장치, 전원 부품을 나눠 장착할 수 있도록 3단 차체를 설계했습니다. 무납땜 전원 배선을 구성하고 ESP32에서 바퀴 속도를 제어하는 펌웨어를 작성했습니다.</p>
+      <figure>
+        <img src="./assets/media/bbiyong-shell.jpg" alt="흰색 외장 커버와 전면 카메라를 장착한 삐용" width="666" height="525" loading="lazy">
+        <figcaption>외장 커버와 전면 카메라를 장착한 삐용</figcaption>
+      </figure>
+    </section>
+    <section>
+      <h2>주행이 끊긴 이유</h2>
+      <p>바퀴 움직임을 추정하는 <code>/odom</code>의 발행 빈도가 9.9Hz까지 떨어졌습니다. 같은 컴퓨터에서 실행한 라이다의 <code>/scan</code>과 비교해, 열화상 센서를 읽는 코드가 ESP32의 속도 제어 루프를 막고 있음을 확인했습니다.</p>
+    </section>
+    <section>
+      <h2>측정 결과</h2>
+      <p>카메라 노드의 인코딩 경로를 바꿔 CPU 사용률을 줄였습니다. 영상 해상도는 640×480에서 1080p 30fps로 높였습니다.</p>
+      <dl class="reading-result"><dt>카메라 노드 CPU 사용률</dt><dd>113.95% → 26.38%</dd></dl>
+    </section>
+  </template>
+  <template id="reading-gabolle">
+    <section>
+      <h2>추천할 장소를 고르는 과정</h2>
+      <p>부산 행정 경계 안의 장소 159,685곳에서 추천할 음식점과 카페 4,401곳을 추렸습니다. 여행 일정에서는 취향과 예산을 반영하고, 장소마다 추천 이유를 함께 보여 줍니다.</p>
+      <figure>
+        <img src="./assets/media/gabolle-live-home-desk.jpg" alt="가볼래 데스크톱 홈 화면" loading="lazy">
+        <figcaption>가볼래 웹 홈</figcaption>
+      </figure>
+    </section>
+    <section>
+      <h2>실제로 걸을 수 있는 경로</h2>
+      <p>경사와 그늘, 계단을 보행 경로의 조건에 넣었습니다. 경사의 대표값을 90백분위에서 중앙값으로 바꿔 비교했을 때, 이름으로 짝지은 581곳 중 142곳이 휠체어 기준에서 다시 추천됐습니다.</p>
+    </section>
+  </template>
+  <template id="reading-robotable">
+    <section>
+      <h2>조리 동작이 바뀌는 구간 찾기</h2>
+      <p>프레임 차분과 색, 이미지 임베딩으로 변화가 큰 지점을 먼저 찾았습니다. 일정한 간격의 기본 표본에 후보 전후의 프레임을 추가하고, Gemini로 판독한 뒤 프레임별 라벨을 조리 동작 구간으로 묶었습니다.</p>
+    </section>
+    <section>
+      <h2>같은 판독 예산에서 비교하기</h2>
+      <p>영상 13편을 대상으로 중간 판독 예산에서 비교했습니다. DINO 기반 후보는 실제 경계 근처의 프레임을 54.0% 관측했고, 균일 표본은 16.4% 관측했습니다. 관측률은 모델에 경계 근처 프레임을 보여준 비율입니다.</p>
+    </section>
+  </template>
+  <script type="module" src="./home.js?v=corduroy"></script>
 </body>
 </html>

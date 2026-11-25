@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { createReadingHeading } from "./reading-particles.js?v=reading-cache";
 
 
 
@@ -7,36 +8,42 @@ const homeName = document.querySelector(".home-name");
 const stage = document.querySelector(".stage");
 const fallback = stage.querySelector(".fallback");
 const openProject = document.querySelector(".open-project");
-const detail = document.querySelector(".project-detail");
 const reading = document.querySelector(".inline-reading");
+const readingDividers = [...reading.querySelectorAll('.reading-divider')];
+const backProject = reading.querySelector('.back-project');
 const readingToggle = document.querySelector(".reading-toggle");
 
 const buttons = [...document.querySelectorAll(".project")];
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const particleCount = 4000;
+const particleLettering = new URLSearchParams(location.search).get("lettering") === "particles";
+page.toggleAttribute("data-corduroy", !particleLettering);
+const renderHeading = particleLettering
+  ? createReadingHeading(page, reading, readingDividers, reducedMotion)
+  : null;
 
 const projects = {
   bbiyong: {
     name: "삐용",
-    subtitle: "실내 자율 순찰 로봇",
+    title: "삐용, 실내를 순찰하는 로봇을 만들다",
+    date: "2026.07–08",
     description: "라이다로 실내 지도를 만들고 지정된 지점을 순찰하며, 카메라가 화재와 연기를 포착하면 관제 화면에 알립니다. 차체 설계와 전원 배선, ESP32 펌웨어를 맡았습니다.",
-    image: { src: "./assets/media/bbiyong-shell.jpg", alt: "흰색 외장 커버와 전면 카메라를 장착한 삐용" },
     label: "외장 커버를 씌운 삐용 차체의 입자 윤곽",
     build: rover,
   },
   gabolle: {
     name: "가볼래",
-    subtitle: "부산 여행 추천 서비스",
+    title: "가볼래, 걸을 수 있는 길로 부산 여행을 짜다",
+    date: "2026.08–10",
     description: "취향과 예산, 경사·그늘·계단 같은 걷기 조건을 바탕으로 부산 일정을 짭니다. 장소 데이터를 정리하는 파이프라인과 개인화 추천 서버를 맡았습니다.",
-    image: { src: "./assets/media/gabolle-live-home-desk.jpg", alt: "가볼래 데스크톱 홈 화면" },
     label: "가볼래 앱 아이콘과 광안대교를 따라 그린 입자 윤곽",
     build: bridgeIcon,
   },
   robotable: {
     name: "로보터블",
-    subtitle: "조리 영상에서 동작이 바뀌는 구간 찾기",
+    title: "로보터블, 조리 영상에서 동작이 바뀌는 순간을 찾다",
+    date: "2026.10–",
     description: "조리 영상에서 동작이 바뀌는 후보를 먼저 찾고, 그 주변 프레임을 멀티모달 모델로 판독해 구간 라벨을 만듭니다. 경계 검출 연구와 라벨링 도구를 맡았습니다.",
-    steps: ["영상에서 변화가 큰 지점 찾기", "후보 주변 프레임을 Gemini로 판독", "프레임별 결과를 동작 구간으로 묶기"],
     label: "불꽃 위 프라이팬과 피어오르는 김의 입자 윤곽",
     build: fryingPan,
   },
@@ -249,36 +256,35 @@ function placeDetailButton(x, y, width, height) {
   openProject.hidden = false;
 }
 
-function splitShape(shape, bodies, camera) {
-  const stageBounds = stage.getBoundingClientRect();
-  const articleBounds = reading.getBoundingClientRect();
-  const pixels = stageBounds.width / (camera.right - camera.left);
-  const outside = Math.min(32, (stageBounds.width - articleBounds.width) / 3);
-  const yStart = articleBounds.top - stageBounds.top + 10;
-  const yEnd = articleBounds.bottom - stageBounds.top - 10;
-  const middleX = stageBounds.left + stageBounds.width / 2;
-
+function shapeDividers(shape, bodies, camera) {
+  const bounds = stage.getBoundingClientRect();
+  const pixels = bounds.width / (camera.right - camera.left);
+  const dividers = readingDividers.map((element) => {
+    const rect = element.getBoundingClientRect();
+    return {
+      left: rect.left - bounds.left + 2,
+      width: rect.width - 4,
+      center: rect.top - bounds.top + rect.height / 2,
+    };
+  });
   const order = shape.points.map((sample, index) => ({ sample, index }))
     .sort((a, b) => a.sample.point.x - b.sample.point.x);
-  const middle = Math.floor(order.length / 2);
-  const sides = [order.slice(0, middle), order.slice(middle)];
   const goal = new Array(order.length);
-  for (const [side, particles] of sides.entries()) {
-    const edge = side === 0 ? articleBounds.left - outside : articleBounds.right + outside;
-    const anchor = camera.position.x + (edge - middleX) / pixels;
-    particles.sort((a, b) => b.sample.point.y - a.sample.point.y);
-    for (const [rank, { sample, index }] of particles.entries()) {
-      const across = rank / (particles.length - 1);
-      const { drift } = bodies[index];
-      const y = (stageBounds.height / 2 - THREE.MathUtils.lerp(yStart, yEnd, across)) / pixels;
-      const bend = Math.sin(across * Math.PI * 3 + side) * .072;
-      goal[index] = {
-        point: new THREE.Vector3(anchor + bend + drift.x * .12, y + drift.y * .048, sample.point.z),
-        color: sample.color,
-        visibility: .55 + .38 * Math.sin(across * Math.PI),
-      };
-    }
-  }
+  order.forEach(({ sample, index }, rank) => {
+    const row = rank % dividers.length;
+    const divider = dividers[row];
+    const slots = Math.ceil((order.length - row) / dividers.length);
+    const progress = Math.floor(rank / dividers.length) / (slots - 1);
+    const { drift } = bodies[index];
+    const x = divider.left + progress * divider.width;
+    const y = divider.center + drift.y * (row === 0 ? 3.2 : 1.8);
+    goal[index] = {
+      point: new THREE.Vector3(camera.position.x + (x - bounds.width / 2) / pixels,
+        (bounds.height / 2 - y) / pixels, sample.point.z),
+      color: sample.color,
+      visibility: Math.min(.85, (row === 0 ? .62 : .37) + divider.width / 6500 + drift.x * .12),
+    };
+  });
   return goal;
 }
 
@@ -325,11 +331,12 @@ function createStage() {
   let current;
   let shape;
   let morphing = false;
-  let split = false;
+  let isReading = false;
   let goal;
+  let stageWidth = 0, stageHeight = 0, stageScale = 0;
 
   function resizeDetailButton() {
-    if (!shape || canvas.hidden || split) return;
+    if (!shape || canvas.hidden || isReading) return;
     const { clientWidth: width, clientHeight: height } = stage;
     if (!width || !height) return;
     const pixels = width / (camera.right - camera.left);
@@ -346,19 +353,19 @@ function createStage() {
     cloud.setMatrixAt(index, matrix);
   }
 
-  function draw() {
+  function draw(updateColors = true) {
     if (canvas.hidden) return;
     for (let index = 0; index < bodies.length; index++) {
       updateMatrix(index);
-      cloud.setColorAt(index, bodies[index].color);
+      if (updateColors) cloud.setColorAt(index, bodies[index].color);
     }
     cloud.instanceMatrix.needsUpdate = true;
-    cloud.instanceColor.needsUpdate = true;
+    if (updateColors) cloud.instanceColor.needsUpdate = true;
     renderer.render(scene, camera);
   }
 
   function startCooking() {
-    if (split || !shape?.moving.length || reducedMotion.matches || canvas.hidden) return;
+    if (isReading || !shape?.moving.length || reducedMotion.matches || canvas.hidden) return;
     const start = performance.now();
     function cook(now) {
       if (canvas.hidden) return;
@@ -377,7 +384,7 @@ function createStage() {
 
   reducedMotion.addEventListener("change", () => {
     resizeDetailButton();
-    if (split || morphing || !shape?.moving.length) return;
+    if (isReading || morphing || !shape?.moving.length) return;
     cancelAnimationFrame(request);
     if (!reducedMotion.matches) {
       startCooking();
@@ -399,9 +406,13 @@ function createStage() {
     draw();
   }
 
-  function resize() {
+  function resizeStage() {
     const { clientWidth: width, clientHeight: height } = stage;
-    if (!width || !height) return;
+    const pixelRatio = Math.min(devicePixelRatio, 1.6);
+    if (!width || !height || (width === stageWidth && height === stageHeight && pixelRatio === stageScale)) return;
+    stageWidth = width;
+    stageHeight = height;
+    stageScale = pixelRatio;
 
     const aspect = width / height;
     const halfHeight = Math.max(2.68, 3.35 / aspect);
@@ -411,20 +422,26 @@ function createStage() {
     camera.right = -camera.left;
     camera.position.x = width > 700 ? -.64 : -.43;
     camera.updateProjectionMatrix();
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6));
-    renderer.setSize(width, height, false);
-    if (split) {
-      goal = splitShape(shape, bodies, camera);
+    renderer.setDrawingBufferSize(width, height, pixelRatio);
+  }
+
+  function resize() {
+    resizeStage();
+    if (isReading) {
+      goal = shapeDividers(shape, bodies, camera);
       if (!morphing) {
         settle();
         return;
       }
     }
     resizeDetailButton();
-    if (current) draw();
+    if (current && !morphing) draw(false);
   }
 
-  window.addEventListener("resize", resize);
+  window.addEventListener('resize', resize);
+  new ResizeObserver(() => {
+    if (isReading) resize();
+  }).observe(reading.querySelector('.reading-header'));
   canvas.addEventListener("webglcontextlost", (event) => {
     event.preventDefault();
     canvas.hidden = true;
@@ -443,16 +460,20 @@ function createStage() {
   resize();
 
   return (id, project, showReading) => {
-    if (project === current && showReading === split) return;
+    if (project === current && showReading === isReading) return;
     cancelAnimationFrame(request);
     if (!shapes.has(id)) shapes.set(id, sampleShape(project));
     shape = shapes.get(id);
     const first = !current;
+    const viewChanged = showReading !== isReading;
+    const colorsChanged = project !== current || morphing;
     current = project;
-    split = showReading;
-    goal = split ? splitShape(shape, bodies, camera) : shape.points;
+    isReading = showReading;
+    if (viewChanged && !canvas.hidden) resizeStage();
+    goal = isReading ? shapeDividers(shape, bodies, camera) : shape.points;
     if (canvas.hidden) showFallback(project);
     else fallback.hidden = true;
+    morphing = !first && !reducedMotion.matches;
     resizeDetailButton();
 
     if (first || reducedMotion.matches) {
@@ -462,25 +483,24 @@ function createStage() {
       return;
     }
 
-    morphing = true;
     const origin = bodies.map(({ point, color, visibility }) => ({
-      point: point.clone(), color: color.clone(), visibility,
+      point: point.clone(), color: colorsChanged ? color.clone() : color, visibility,
     }));
     const start = performance.now();
     function morph(now) {
-      const duration = split ? 680 : 910;
+      const duration = isReading ? 680 : 910;
       const progress = reducedMotion.matches ? 1 : THREE.MathUtils.clamp((now - start) / duration, 0, 1);
       const eased = progress * progress * (3 - 2 * progress);
-      const spread = Math.sin(Math.PI * eased);
+      const spread = Math.sin(Math.PI * eased) * (viewChanged ? .24 : 1);
       bodies.forEach((body, index) => {
         const target = goal[index];
         body.point.lerpVectors(origin[index].point, target.point, eased)
           .multiplyScalar(1 - .24 * spread)
           .addScaledVector(body.drift, spread);
-        body.color.copy(origin[index].color).lerp(target.color, eased);
+        if (colorsChanged) body.color.copy(origin[index].color).lerp(target.color, eased);
         body.visibility = THREE.MathUtils.lerp(origin[index].visibility, target.visibility ?? 1, eased);
       });
-      draw();
+      draw(colorsChanged);
       if (progress < 1) {
         request = requestAnimationFrame(morph);
       } else {
@@ -528,74 +548,104 @@ function showFallback(project) {
   resizeFallbackButton();
 }
 
-function populateProject(container, project) {
-  container.querySelector("[data-project-title]").textContent = project.name;
-  container.querySelector("[data-project-subtitle]").textContent = project.subtitle;
-  container.querySelector("[data-project-description]").textContent = project.description;
-  const detailImage = container.querySelector(".detail-image");
-  const detailSteps = container.querySelector(".detail-steps");
-  detailImage.hidden = !project.image;
-  if (project.image) {
-    detailImage.src = project.image.src;
-    detailImage.alt = project.image.alt;
-  } else {
-    detailImage.removeAttribute("src");
-    detailImage.alt = "";
-  }
-  detailSteps.replaceChildren(...(project.steps ?? []).map((step) => {
-    const item = document.createElement("li");
-    item.textContent = step;
-    return item;
-  }));
-  detailSteps.hidden = !project.steps;
+function populateReading(id, project) {
+  reading.querySelector("[data-project-title]").textContent = project.title;
+  reading.querySelector("[data-project-date]").textContent = project.date;
+  reading.querySelector("[data-project-description]").textContent = project.description;
+  const sections = document.getElementById(`reading-${id}`);
+  reading.querySelector("[data-project-sections]").replaceChildren(sections.content.cloneNode(true));
 }
 
-function showDetail() {
-  populateProject(detail, projects[page.dataset.project]);
-  detail.showModal();
-  detail.scrollTop = 0;
-}
-
-function toggleReading() {
-  const open = reading.hidden;
-  page.toggleAttribute("data-reading", open);
-  reading.hidden = !open;
-  openProject.hidden = open;
-  readingToggle.setAttribute("aria-expanded", String(open));
-  readingToggle.setAttribute("aria-label", open ? "프로젝트 글 닫기" : "프로젝트 글 열기");
-  selectProject(page.dataset.project);
-  if (open) reading.focus({ preventScroll: true });
-  else readingToggle.focus({ preventScroll: true });
-}
-
-let renderProject;
 function selectProject(id) {
   const project = projects[id];
+  const readingOpen = !reading.hidden;
   for (const button of buttons) {
     button.setAttribute("aria-pressed", String(button.dataset.project === id));
   }
   page.dataset.project = id;
-  const readingOpen = !reading.hidden;
-  stage.setAttribute("aria-label", readingOpen ? "글 양옆을 흐르는 파티클" : project.label);
-  openProject.setAttribute("aria-label", `${project.name} 상세 보기`);
-  if (readingOpen) {
-    populateProject(reading, project);
-    reading.scrollTop = 0;
-  }
+  stage.setAttribute("aria-label", readingOpen ? "두 가로 구분선으로 모인 파티클" : project.label);
+  openProject.setAttribute("aria-label", `${project.name} 글 읽기`);
+  readingToggle.setAttribute("aria-label", `${project.name} 글 열기`);
+  if (readingOpen) populateReading(id, project);
   if (renderProject) renderProject(id, project, readingOpen);
   else showFallback(project);
+  renderHeading?.(readingOpen);
 }
 
-for (const button of buttons) {
-  button.addEventListener("click", () => selectProject(button.dataset.project));
+function setReadingView(id, moveFocus) {
+  const wasReading = !reading.hidden;
+  const showReading = Boolean(id);
+  reading.hidden = !showReading;
+  page.toggleAttribute("data-reading", showReading);
+  homeName.setAttribute("aria-label", showReading ? "Jang HyoJoon · 프로젝트 화면으로" : "Jang HyoJoon");
+  openProject.hidden = showReading;
+  for (const trigger of [openProject, readingToggle]) {
+    trigger.setAttribute("aria-expanded", String(showReading));
+  }
+  if (showReading) window.scrollTo(0, 0);
+  selectProject(id ?? page.dataset.project);
+  if (!moveFocus) return;
+  if (showReading) reading.focus({ preventScroll: true });
+  else if (wasReading) (entryControl?.hidden ? readingToggle : entryControl ?? readingToggle).focus({ preventScroll: true });
 }
-homeName.addEventListener("click", () => selectProject("bbiyong"));
-openProject.addEventListener("click", showDetail);
-readingToggle.addEventListener("click", toggleReading);
-page.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && !reading.hidden) toggleReading();
+
+function projectInUrl() {
+  const id = new URL(location.href).searchParams.get("project");
+  return Object.hasOwn(projects, id) ? id : null;
+}
+
+function readingUrl(id) {
+  const url = new URL(location.href);
+  if (id) url.searchParams.set("project", id);
+  else url.searchParams.delete("project");
+  return url;
+}
+
+function openReading(event) {
+  entryControl = event.currentTarget;
+  const id = page.dataset.project;
+  history.pushState({ fromPortfolioHome: true }, "", readingUrl(id));
+  setReadingView(id, true);
+}
+
+function closeReading() {
+  if (history.state?.fromPortfolioHome) {
+    history.back();
+    return;
+  }
+  history.replaceState(history.state, "", readingUrl(null));
+  setReadingView(null, true);
+}
+
+let entryControl;
+let renderProject;
+
+for (const button of buttons) {
+  button.addEventListener("click", () => {
+    const id = button.dataset.project;
+    if (id === page.dataset.project) return;
+    if (reading.hidden) selectProject(id);
+    else {
+      history.replaceState(history.state, "", readingUrl(id));
+      setReadingView(id, true);
+    }
+  });
+}
+homeName.addEventListener("click", () => {
+  if (reading.hidden) selectProject("bbiyong");
+  else closeReading();
 });
-detail.addEventListener("close", () => openProject.focus({ preventScroll: true }));
+openProject.addEventListener("click", openReading);
+readingToggle.addEventListener("click", openReading);
+backProject.addEventListener("click", (event) => {
+  if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+  event.preventDefault();
+  closeReading();
+});
+window.addEventListener("popstate", () => setReadingView(projectInUrl(), true));
+page.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !reading.hidden) closeReading();
+});
 window.addEventListener("resize", resizeFallbackButton);
 
 try {
@@ -603,4 +653,4 @@ try {
 } catch (error) {
   console.warn("WebGL을 사용할 수 없어 평면 윤곽으로 표시합니다.", error);
 }
-selectProject("bbiyong");
+setReadingView(projectInUrl(), false);
