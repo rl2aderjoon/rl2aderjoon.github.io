@@ -59,7 +59,7 @@
     (time, mix) => {
       const load = 5.44 - 3.70 * mix;
       drawChip(load);
-      loadValue.textContent = load.toFixed(2);
+      loadValue.textContent = mix < .5 ? '최적화 전' : '최적화 후';
     },
     (time, mix) => {
       const optimized = mix >= .5;
