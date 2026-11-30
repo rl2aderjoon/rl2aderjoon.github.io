@@ -172,8 +172,8 @@ html:not(.static) .band-left{opacity:var(--actions-opacity,1)}
 .thumb img{width:100%;height:100%;object-fit:cover}
 .proj.on .thumb{opacity:1;transform:none}
 .proj .y{transition:opacity .3s}.proj.on .y{opacity:0}
-#cooking-preview{display:block;width:100%;height:100%;object-fit:contain;background:#1c1c1a}
-@media(prefers-reduced-motion:reduce){#cooking-preview{pointer-events:auto}}
+.project-preview{display:block;width:100%;height:100%;object-fit:contain;background:#1c1c1a}
+@media(prefers-reduced-motion:reduce){.project-preview{pointer-events:auto}}
 .badge{display:inline-block;font-size:11px;font-weight:600;padding:2px 6px;background:var(--signal);color:#fff;margin-left:8px;vertical-align:4px;letter-spacing:0}
 .badge.personal{background:#595959}
 .badge.line{background:transparent;color:inherit;box-shadow:inset 0 0 0 1px currentColor;font-weight:500}
@@ -575,7 +575,7 @@ html.static .shot img,html.static .shot video{transform:none}
               <ul class="chips"><li>Spring Boot</li><li>Kafka</li><li>PostgreSQL</li><li>OR-Tools</li><li>React Native</li></ul>
               <a class="go" href="#gabolle">사례 보기 →</a>
             </div></div></div>
-            <figure class="thumb"><img src="./assets/media/gabolle-laptop.webp" alt="노트북 화면에 담은 가볼래 서비스 홈" loading="lazy"></figure>
+            <figure class="thumb"><img src="./assets/media/gabolle-web-mobile.webp" alt="가볼래 노트북 서비스 홈과 스마트폰 여행 일정 지도" loading="lazy"></figure>
           </li>
           <li class="proj" data-name="로보터블 연계" data-line="조리 영상 동작 경계 검출 파이프라인">
             <a class="proj-row" href="#robotable"><span class="n">03</span><span class="t">로보터블 연계<span class="badge">자율 3등</span></span><span class="y">2026.10 시작</span></a>
@@ -584,7 +584,7 @@ html.static .shot img,html.static .shot video{transform:none}
               <ul class="chips"><li>PyTorch</li><li>DINOv2</li><li>Gemini</li><li>NVDEC</li><li>Spring Boot</li></ul>
               <a class="go" href="#robotable">사례 보기 →</a>
             </div></div></div>
-            <figure class="thumb"><video id="cooking-preview" muted loop playsinline preload="none" poster="./assets/media/robotable-story-poster.jpg" src="./assets/media/robotable-story.mp4" aria-label="조리 영상에서 앱의 단계 분할, 숏폼 제작과 SNS 게시 예시로 이어지는 영상"></video></figure>
+            <figure class="thumb"><video id="cooking-preview" class="project-preview" muted loop playsinline preload="none" poster="./assets/media/robotable-story-poster.jpg" src="./assets/media/robotable-story.mp4" aria-label="조리 영상에서 앱의 단계 분할, 숏폼 제작과 SNS 게시 예시로 이어지는 영상"></video></figure>
           </li>
           <li class="proj" data-name="axMap" data-line="회사가 다른 AI 에이전트들의 선점·대화 도구">
             <a class="proj-row" href="#axmap"><span class="n">04</span><span class="t">axMap<span class="badge personal">개인 프로젝트</span></span><span class="y">2026.08–</span></a>
@@ -593,7 +593,7 @@ html.static .shot img,html.static .shot video{transform:none}
               <ul class="chips"><li>Node.js</li><li>Git ref CAS</li><li>MCP</li><li>로컬 IPC</li><li>npm</li></ul>
               <a class="go" href="#axmap">사례 보기 →</a>
             </div></div></div>
-            <figure class="thumb"><img src="./assets/media/axmap-local-pipeline.webp" alt="같은 Git 저장소에서 agy, Codex, Claude가 axMap을 통해 쪽지, 작업 요청과 결과를 주고받는 로컬 파이프라인" loading="lazy"></figure>
+            <figure class="thumb"><video class="project-preview" muted loop playsinline preload="none" poster="./assets/media/axmap-cli-poster.webp" src="./assets/media/axmap-cli-demo.mp4" aria-label="axMap 실제 CLI 기록 재생. 테스트 세션의 경로 선점, 중복 거부, 쪽지와 답장, 반납과 재선점"></video></figure>
           </li>
         </ol>
       </div>
@@ -1176,22 +1176,23 @@ html.static .shot img,html.static .shot video{transform:none}
   const vio = new IntersectionObserver(entries => {
     for (const e of entries) e.isIntersecting ? e.target.play().catch(() => {}) : e.target.pause();
   }, { threshold: .2 });
-  $$('video:not(#cooking-preview)').forEach(v => vio.observe(v));
-  const cookingPreview = $('#cooking-preview');
-  const cookingRow = cookingPreview.closest('.proj');
-  let cookingVisible = false;
-  function syncCookingPreview() {
-    cookingPreview.controls = reducedMotion.matches;
-    const visible = cookingVisible && (isStatic() || cookingRow.classList.contains('on'));
-    if (!visible) cookingPreview.pause();
-    else if (!reducedMotion.matches) cookingPreview.play().catch(() => {});
-  }
-  new IntersectionObserver(([entry]) => {
-    cookingVisible = entry.isIntersecting;
-    syncCookingPreview();
-  }, { threshold: .2 }).observe(cookingPreview);
-  new MutationObserver(syncCookingPreview).observe(cookingRow, { attributes: true, attributeFilter: ['class'] });
-  reducedMotion.addEventListener('change', () => { cookingPreview.pause(); syncCookingPreview(); });
+  $$('video:not(.project-preview)').forEach(v => vio.observe(v));
+  $$('.project-preview').forEach(preview => {
+    const row = preview.closest('.proj');
+    let inViewport = false;
+    function syncPreview() {
+      preview.controls = reducedMotion.matches;
+      const visible = inViewport && (isStatic() || row.classList.contains('on'));
+      if (!visible) preview.pause();
+      else if (!reducedMotion.matches) preview.play().catch(() => {});
+    }
+    new IntersectionObserver(([entry]) => {
+      inViewport = entry.isIntersecting;
+      syncPreview();
+    }, { threshold: .2 }).observe(preview);
+    new MutationObserver(syncPreview).observe(row, { attributes: true, attributeFilter: ['class'] });
+    reducedMotion.addEventListener('change', () => { preview.pause(); syncPreview(); });
+  });
 
   const clock = $('#clock');
   const tick = () => {
