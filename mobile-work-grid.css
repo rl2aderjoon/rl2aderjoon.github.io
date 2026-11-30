@@ -71,3 +71,22 @@ body:has(.case-transition) {overflow-x:clip}
 .mi-grid img[src$="gabolle-mobile-card.webp"] {background:#dce5e1}
 .mi-grid img[src$="robotable-mobile-card.webp"] {background:#efe7dc}
 .mi-grid img[src$="axmap-mobile-card.webp"] {background:#13171b}
+
+/* The mobile onboarding already presents the metrics. Introduce the projects
+   alongside their cards, with the same gutter as the surrounding page. */
+html.static #hero {display:none}
+html.static #work {
+  margin-inline:-16px;
+  padding-inline:16px;
+  background:#141412;
+}
+#work .mobile-work-grid {padding-top:32px}
+.work-summary {
+  max-width:34em;
+  margin:0 0 20px;
+  color:#cfcfcb;
+  font-size:15px;
+  line-height:1.55;
+  word-break:keep-all;
+}
+.page-return .work-summary {display:none}
