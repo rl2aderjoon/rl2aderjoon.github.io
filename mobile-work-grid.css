@@ -12,7 +12,7 @@
 .mobile-work-grid small {color:#c3c2b5;font-size:12px;letter-spacing:.04em}
 .mobile-work-grid h2 {font-size:clamp(25px,7vw,42px);line-height:1.12;letter-spacing:-.05em;margin:12px 0}
 .mi-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.mi-grid a {display:block;background:#272724;color:inherit;text-decoration:none;padding:5px}
+.mi-grid a {display:block;background:#272724;color:inherit;text-decoration:none;padding:var(--card-inset,5px)}
 .mi-grid img {width:100%;aspect-ratio:1.14;object-fit:cover;display:block}
 .mi-grid b {display:block;font-size:16px;padding:5px 2px}
 html.static #work > .pin {display:none}
@@ -60,7 +60,10 @@ body:has(.case-transition) {overflow-x:clip}
   z-index:3;
   background:transparent;
 }
-.card-docked .mi-grid a:has(> .return-slot) {background:transparent}
+.card-docked .mi-grid a:has(> .return-slot) {
+  background:transparent;
+  box-shadow:inset 0 0 0 var(--card-inset,5px) #272724;
+}
 .card-docked .mi-grid a:has(> .return-slot) b {background:#272724}
 .case.page-docked {padding-top:24px}
 
