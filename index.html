@@ -203,19 +203,22 @@ html:not(.static) .band-left{opacity:var(--actions-opacity,1)}
 .stats .stat b{font-size:clamp(34px,4.2vw,64px)}
 .stats .stat span{font-size:13px;color:var(--fg-2);max-width:20em}
 .stats .stat small{display:block;font-size:11px;color:var(--mute);margin-top:4px}
-#patrol-performance{scroll-margin-top:var(--cyF)}
-#patrol-performance h3{font-size:16px;font-weight:500;margin:0 0 8px}
-#patrol-performance svg{display:block;width:100%;max-width:360px;margin:12px 0}
-#patrol-performance svg text{font-family:inherit;font-size:11px}
-#patrol-performance p{font-size:13px;color:var(--fg-2)}
-.patrol-controls{display:flex;flex-wrap:wrap;gap:6px;border-top:1px solid var(--line);padding-top:14px;margin-top:24px}
-.patrol-controls button{font:inherit;font-size:13px;background:var(--bg);color:var(--fg);border:1px solid var(--line);padding:8px 13px;cursor:pointer}
-.patrol-controls button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+#patrol-performance{scroll-margin-top:var(--cyF);margin-top:64px}
+#patrol-performance>h3{font-size:14px;color:var(--mute);margin-bottom:16px}
+.patrol-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.85fr);gap:clamp(16px,4vw,64px);padding:28px 0;border-top:1px solid var(--line);align-items:start}
+.patrol-row figure{margin:0;max-width:350px}
+.patrol-row figcaption{font-weight:550}
+.patrol-row [data-reading]{display:block;font-size:clamp(22px,3vw,50px);letter-spacing:-.05em;font-weight:550}
+.patrol-row svg{display:block;width:100%;margin:8px 0}
+.patrol-row svg text{font-family:inherit;font-size:11px}
+.patrol-row small{font-size:12px;color:var(--fg-2)}
+.patrol-row h4{font-size:clamp(17px,1.6vw,23px);letter-spacing:-.03em}
+.patrol-row p{max-width:52em;margin-top:12px;font-size:14px;line-height:1.7;color:var(--fg-2)}
+@media(max-width:600px){.patrol-row{grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:14px}.patrol-row figcaption{font-size:13px}.patrol-row svg text{font-size:15px}.patrol-row p{font-size:13px}}
 .story{display:grid;grid-template-columns:1fr 2.2fr;gap:var(--gut);margin-top:72px;padding-top:18px;border-top:1px solid var(--line)}
 .story>h3{font-size:13px;font-weight:500;color:var(--mute)}
 .step{display:grid;grid-template-columns:1fr 1fr 1fr;gap:var(--gut);padding:18px 0;border-bottom:1px solid var(--line);font-size:13px;line-height:1.6;color:var(--fg-2)}
 .step:first-child{padding-top:0}
-#bbiyong .step p{grid-column:1/-1;max-width:52em}
 .step h4{grid-column:1/-1;font-size:17px;font-weight:600;letter-spacing:-.03em;color:var(--fg)}
 .step p b{display:block;font-size:11px;font-weight:500;color:var(--mute);margin-bottom:3px}
 .note{font-size:11px;color:var(--mute);margin-top:14px}
@@ -623,39 +626,33 @@ html.static .shot img,html.static .shot video{transform:none}
         <figure class="shot"><img src="./assets/media/bbiyong-orincar_assembled.jpg" alt="직접 설계한 로봇 차체 3D 렌더" loading="lazy"><figcaption>직접 설계한 3단 차체 · OpenSCAD / Python CAD</figcaption></figure>
         <figure class="shot contain"><img src="./assets/media/bbiyong-power_wiring.jpg" alt="배터리부터 Orin까지의 무납땜 전원 배선도" loading="lazy"><figcaption>무납땜 전원 배선 설계</figcaption></figure>
       </div>
-      <section id="patrol-performance" aria-label="순찰 성능 변경 전후">
-        <div class="stats">
-          <div class="stat"><h3>Orin 부하 평균</h3><b data-reading>5.44</b>
-            <svg viewBox="0 0 260 114" role="img" aria-label="6코어 칩에 환산해 표시한 시스템 부하 평균"></svg>
-            <p>색 면적은 평균 작업 수를 나타냅니다. 고성능 모드 전환 및 클럭 고정 전후로 5.44에서 1.74로 줄었습니다.</p></div>
-          <div class="stat"><h3>ESP32 데이터 전송</h3><b data-reading>순차 전송</b>
-            <svg viewBox="0 0 260 114" role="img" aria-label="열화상과 바퀴 회전값이 합류해 Orin으로 전송되는 공유 직렬선"></svg>
-            <p>주황 사각형은 열화상, 원은 바퀴 정보입니다. 변경 후에는 바퀴 정보를 우선하고 여유 시간에 열화상을 조각으로 보냅니다.</p></div>
-          <div class="stat"><h3>로봇 송신량</h3><b data-reading>12.3 Mbps</b>
-            <svg viewBox="0 0 260 114" role="img" aria-label="별도 회선 시험 기준 11.5 Mbps와 예시 송신량을 비교하는 계기판"></svg>
-            <p>실측 송신량은 12.3에서 8.2 Mbps로 줄었습니다. 계기판의 움직임은 예시이며 기준선은 별도 회선 시험값입니다.</p></div>
-        </div>
-        <div class="patrol-controls" aria-label="전후 비교"><button type="button" aria-pressed="true">변경 전</button><button type="button" aria-pressed="false">변경 후</button><button type="button">변화 재생 ↗</button></div>
-      </section>
-      <script defer src="./patrol-performance.js"></script>
-      <section class="story">
+      <section id="patrol-performance">
         <h3>순찰과 관제에서 해결한 문제</h3>
-        <div class="steps">
-          <div class="step rv">
-            <h4>카메라가 압축한 영상을 그대로 보냈습니다</h4>
+        <div class="patrol-row">
+          <figure><figcaption>Orin 부하 평균</figcaption><b data-reading>5.44</b>
+            <svg viewBox="0 0 260 114" role="img" aria-label="6코어 칩에 환산해 표시한 시스템 부하 평균"></svg><small>한 칸은 평균 작업 한 개에 해당합니다.</small></figure>
+          <div><h4>Orin과 카메라의 처리 부하를 줄였습니다</h4>
+            <p>자율주행을 맡은 6코어 Jetson Orin을 고성능 모드로 전환하고 CPU 클럭을 고정하자 시스템 부하 평균은 5.44에서 1.74로 낮아졌습니다.</p>
             <p>카메라는 이미 압축한 영상을 보내고 있었지만, 로봇은 같은 영상을 관제용으로 다시 압축했습니다. 이 단계를 덜어내자 카메라 처리에 쓰는 CPU가 코어 하나 기준 113.95%에서 26.38%로 줄었습니다. 각 방식을 20초씩 시험했을 때 새 방식은 기존 640×480보다 선명한 1080p 영상을 초당 30장 처리했습니다.</p>
           </div>
-          <div class="step rv">
-            <h4>열화상을 읽는 동안 바퀴 정보 전송이 밀렸습니다</h4>
-            <p>자율주행을 맡은 6코어 Jetson Orin을 고성능 모드로 전환하고 CPU 클럭을 고정하자 시스템 부하 평균은 5.44에서 1.74로 낮아졌습니다. 위치 갱신은 별도로 측정했습니다. Orin은 바퀴 회전값을 받을 때마다 위치를 계산하는데, 초당 20회를 목표로 한 갱신이 평균 9.9회에 그쳤고 가장 긴 공백은 0.575초였습니다.</p>
+        </div>
+        <div class="patrol-row">
+          <figure><figcaption>ESP32 데이터 전송</figcaption><b data-reading>순차 전송</b>
+            <svg viewBox="0 0 260 114" role="img" aria-label="열화상과 바퀴 회전값이 합류해 Orin으로 전송되는 공유 직렬선"></svg><small>■ 열화상　● 바퀴 정보</small></figure>
+          <div><h4>열화상을 읽는 동안 바퀴 정보 전송이 밀렸습니다</h4>
+            <p>Orin은 바퀴 회전값을 받을 때마다 위치를 계산하는데, 초당 20회를 목표로 한 갱신이 평균 9.9회에 그쳤고 가장 긴 공백은 0.575초였습니다.</p>
             <p>바퀴 회전을 읽는 엔코더와 열화상 센서는 같은 ESP32에 연결돼 있었습니다. 초기 펌웨어에서는 열화상 한 장을 다 읽어야 바퀴 정보를 보낼 수 있었습니다. 최종 펌웨어에서는 열화상 판독을 별도 코어로 옮기고, 바퀴 정보를 보낼 시간이 가까워지면 열화상 전송을 미루도록 했습니다.</p>
           </div>
-          <div class="step rv">
-            <h4>공용망에서 쓸 수 있는 속도를 재고 영상 전송 방식을 정했습니다</h4>
+        </div>
+        <div class="patrol-row">
+          <figure><figcaption>로봇 송신량</figcaption><b data-reading>12.3 Mbps</b>
+            <svg viewBox="0 0 260 114" role="img" aria-label="별도 회선 시험 기준 11.5 Mbps와 예시 송신량을 비교하는 계기판"></svg><small>기준선은 별도 회선 실측값이며 변동은 예시입니다.</small></figure>
+          <div><h4>공용망에서 쓸 수 있는 속도를 재고 영상 전송 방식을 정했습니다</h4>
             <p>SSAFY 건물에서 통신 경로를 시험했을 때 처리량은 약 11.5 Mbps였습니다. 로봇이 서버에 720p 영상을 초당 10장씩 한 번만 보내고, 서버가 영상을 변환해 여러 관제 화면에 전달하도록 바꿨습니다. 전송 경로 변경 전후 로봇의 송신량은 12.3에서 8.2 Mbps로 줄었고, 로봇 안의 화재 감지는 초당 4회로 유지했습니다.</p>
           </div>
         </div>
       </section>
+      <script defer src="./patrol-performance.js?v=2"></script>
       <p class="note">화재·연기 탐지 모델(YOLO11, mAP50 0.790)은 팀 AI 파트가 학습했습니다. 저는 주행 영상 오탐을 줄이는 파인튜닝·평가 도구를 만들었습니다. 주행 프레임 1,974장에서 모델 교체 후 허공을 사람으로 본 오탐률은 99.5%에서 0%로, 사람 검출 재현율은 97.2%에서 92.2%로 바뀌었습니다.</p>
     </article>
 
