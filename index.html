@@ -22,7 +22,7 @@
   --bg:#e8e8e6; --bg-2:#f2f2f0; --card:#fff; --fg:#121212; --fg-2:#3a3a38; --mute:#7c7c78; --line:#c9c9c5; --dim:#a3a3a0; --ghost:#cdcdc9;
   --signal:#ff5a1f; --gut:24px; --ease:cubic-bezier(.2,.7,.1,1);
   /* 네 칸을 나누는 두 선의 위치. 스크롤에 따라 스크립트가 바꾼다 */
-  --cx:55vw; --cy:57vh; --mx:300px; --cyF:132px; --railW:300px;
+  --cx:55vw; --cy:57vh; --cyF:132px; --railW:300px;
   --ik:1; --ho:1;
 }
 body.night{--bg:#111; --bg-2:#181818; --card:#1b1b1b; --fg:#f1f1ee; --fg-2:#cfcfcb; --mute:#8a8a86; --line:#2e2e2e; --dim:#5c5c59; --ghost:#262626}
@@ -143,7 +143,8 @@ html:not(.static) .cross{transform:translate(var(--cx),var(--cy)) scale(var(--in
 html:not(.static) .band-left{opacity:var(--actions-opacity,1)}
 
 /* ---------- 본문: 왼쪽 칸 너비만큼 비켜 선다 ---------- */
-.main{margin-left:var(--mx);padding:0 var(--gut);min-width:0}
+.main{margin-left:var(--railW);padding:0 var(--gut);min-width:0}
+html:not(.static) .main > [data-rail="none"]{margin-left:calc(-1 * var(--railW))}
 
 /* ---------- section heads ---------- */
 .sec{padding:140px 0 40px}
@@ -982,7 +983,7 @@ html.static .shot img,html.static .shot video{transform:none}
   });
 
   const hero = $('#hero'), work = $('#work'), projs = $('#projs'), items = $$('.proj');
-  const band = $('.band'), stage = $('.stage'), side = $('.side'), main = $('.main'), say = $('.h-say');
+  const band = $('.band'), stage = $('.stage'), side = $('.side'), say = $('.h-say');
   const previewVideo = $('.h-card video');
   const vline = $('.vline'), hline = $('.hline'), cross = $('.cross');
   const horizontalPositions = [band, stage, side, vline, cross];
@@ -1060,7 +1061,6 @@ html.static .shot img,html.static .shot video{transform:none}
         cx = lerp(vw * .55, railW, k);
         cy = lerp(vh * .57, cyF, k);
         curX = cx;
-        css(main, '--mx', railW + 'px');
         css(band, '--ik', moving ? 1 : 0);
         css(band, '--ho', moving ? 1 : 0);
         css(stage, '--co', moving ? 1 : 0);
@@ -1075,7 +1075,6 @@ html.static .shot img,html.static .shot video{transform:none}
         curX += (want - curX) * .14;
         if (Math.abs(want - curX) < .5) curX = want; else again = true;
         cx = curX; cy = cyF;
-        css(main, '--mx', cx + 'px');
         css(band, '--ik', 0); css(band, '--ho', 0); css(stage, '--co', 0);
         css(stage, '--sy', showSay ? 1 : 0);
         css(side, '--so', clamp(cx / railW).toFixed(3));
