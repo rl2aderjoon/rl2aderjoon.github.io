@@ -63,3 +63,11 @@ body:has(.case-transition) {overflow-x:clip}
 .card-docked .mi-grid a:has(> .return-slot) {background:transparent}
 .card-docked .mi-grid a:has(> .return-slot) b {background:#272724}
 .case.page-docked {padding-top:24px}
+
+/* The docked grid sits directly on the current section's background. */
+.card-docked .mobile-work-grid > h2 {color:var(--fg)}
+.card-docked .mobile-work-grid > small {color:var(--fg-2)}
+.mi-grid img[src$="-mobile-card.webp"] {object-fit:contain}
+.mi-grid img[src$="gabolle-mobile-card.webp"] {background:#dce5e1}
+.mi-grid img[src$="robotable-mobile-card.webp"] {background:#efe7dc}
+.mi-grid img[src$="axmap-mobile-card.webp"] {background:#13171b}
