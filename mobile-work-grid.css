@@ -1,9 +1,9 @@
 /* This stylesheet is loaded only at the mobile breakpoint. */
-#work .mobile-work-grid {
+.mobile-work-grid {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  min-height: 100svh;
+  min-height: 0;
   max-width: 520px;
   margin: auto;
   padding: 24px 0;
@@ -16,12 +16,14 @@
 .mi-grid img {width:100%;aspect-ratio:1.14;object-fit:cover;display:block}
 .mi-grid b {display:block;font-size:16px;padding:5px 2px}
 html.static #work > .pin {display:none}
-.mobile-case-photo {
-  display:block;
-  width:100%;
-  max-width:520px;
-  margin:0 auto 20px;
-  aspect-ratio:1.65;
-  object-fit:cover;
-  transform-origin:top left;
-}
+
+body:has(.case-transition) {overflow-x:clip}
+.case-transition {position:relative;background:#141412;color:#f7f6ef}
+.case-transition .mobile-work-grid {position:sticky;top:8px}
+.mi-grid {position:relative;isolation:isolate;overflow:hidden}
+.mi-grid a,.mi-grid b {transform-origin:top left}
+.mi-grid img {height:min(22svh,190px);aspect-ratio:auto}
+.mi-grid b {transform-origin:left center}
+.case-transition + .case,#work + .case {padding-top:24px}
+
+.case-transition::after {content:"";display:block;height:95svh}
