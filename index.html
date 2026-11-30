@@ -9,8 +9,10 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 fill=%22%23121212%22/%3E%3Crect x=%226%22 y=%228%22 width=%2220%22 height=%224%22 fill=%22%23fff%22/%3E%3Crect x=%226%22 y=%2214%22 width=%2214%22 height=%224%22 fill=%22%23fff%22/%3E%3Crect x=%226%22 y=%2220%22 width=%2220%22 height=%224%22 fill=%22%23fff%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="./mobile-intro.css?v=grid1" media="(max-width: 900px)">
-<script defer src="./mobile-intro.js?v=grid1"></script>
+<link rel="stylesheet" href="./mobile-intro.css?v=metrics" media="(max-width: 900px)">
+<script defer src="./mobile-intro.js?v=metrics"></script>
+<link rel="stylesheet" href="./mobile-work-grid.css" media="(max-width:900px)">
+<script defer src="./mobile-work-grid.js"></script>
 <link rel="stylesheet" href="./activity.css?v=2">
 <link rel="stylesheet" href="./gabolle-study.css?v=3">
 <script defer src="./activity.js?v=2"></script>
@@ -398,25 +400,30 @@ html.static .shot img,html.static .shot video{transform:none}
 </style>
 <script>
   if (matchMedia('(max-width:900px), (prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('static');
+  if (matchMedia('(max-width: 900px)').matches && !location.hash && 'HTMLDialogElement' in window) {
+    const root = document.documentElement;
+    root.classList.add('mobile-intro-pending');
+    setTimeout(() => root.classList.remove('mobile-intro-pending'), 1000);
+  }
 </script>
 </head>
 <body>
 
-<section class="mobile-intro" hidden aria-label="모바일 포트폴리오">
-  <div class="mi-pin"><div class="mi-inner">
-    <div class="mi-bar"><b>장효준</b><small>PORTFOLIO / 2026</small></div>
-    <div class="mi-area">
-      <div class="mi-cover"><small>HYOJOON JANG</small><h2>추천 시스템부터<br>로봇 제어까지</h2><img src="./assets/media/bbiyong-product.webp" alt="삐용 순찰 로봇"><p>자율 순찰 로봇, 개인화 여행 추천,<br>영상 분석과 AI 협업 도구를 만들었습니다.</p></div>
-      <nav class="mi-work" aria-label="대표 작업"><small>SELECTED WORK / 2026</small><h2>대표 작업</h2><div class="mi-grid">
-        <a href="#bbiyong"><img src="./assets/media/bbiyong-product.webp" alt=""><b>삐용</b></a>
-        <a href="#gabolle"><img src="./assets/media/gabolle-web-mobile.webp" alt=""><b>가볼래</b></a>
-        <a href="#robotable"><img src="./assets/media/robotable-story-poster.jpg" alt=""><b>로보터블 연계</b></a>
-        <a href="#axmap"><img src="./assets/media/axmap-cli-poster.webp" alt=""><b>axMap</b></a>
-      </div></nav>
-    </div>
-    <div class="mi-foot"><small>네 개의 프로젝트</small><button type="button">대표 작업 보기 ↓</button></div>
-  </div></div>
-</section>
+<dialog class="mobile-intro" aria-labelledby="mobile-intro-title">
+  <div class="mobile-intro__bar">
+    <h2 class="mobile-intro__title" id="mobile-intro-title" tabindex="-1" autofocus>JANG HYOJOON</h2>
+    <button type="button" class="mobile-intro__skip">건너뛰기</button>
+  </div>
+  <div class="mobile-intro__body">
+    <p class="mobile-intro__caption">SELECTED WORK / 2026</p>
+    <ol class="mobile-intro__metrics" aria-label="주요 지표"></ol>
+  </div>
+  <div class="mobile-intro__footer">
+    <span class="mobile-intro__count" aria-live="polite"></span>
+    <span class="mobile-intro__progress" aria-hidden="true"></span>
+    <button type="button" class="mobile-intro__next">다음 ↓</button>
+  </div>
+</dialog>
 
 <div class="vline" aria-hidden="true"></div>
 <div class="hline" aria-hidden="true"></div>
@@ -554,6 +561,21 @@ html.static .shot img,html.static .shot video{transform:none}
 
     <!-- WORK: 스크롤하면 행 간격이 벌어지고 하나씩 펼쳐진다 -->
     <section class="work" id="work" data-theme="dark" data-panel-for="work" aria-labelledby="work-title">
+<section class="mobile-work-grid" hidden aria-label="프로젝트 소개">
+  <div class="mi-pin"><div class="mi-inner">
+    <div class="mi-bar"><b>장효준</b><small>PORTFOLIO / 2026</small></div>
+    <div class="mi-area">
+      <div class="mi-cover"><small>HYOJOON JANG</small><h2>추천 시스템부터<br>로봇 제어까지</h2><img src="./assets/media/bbiyong-product.webp" alt="삐용 순찰 로봇"><p>자율 순찰 로봇, 개인화 여행 추천,<br>영상 분석과 AI 협업 도구를 만들었습니다.</p></div>
+      <nav class="mi-work" aria-label="대표 작업"><small>SELECTED WORK / 2026</small><h2>대표 작업</h2><div class="mi-grid">
+        <a href="#bbiyong"><img src="./assets/media/bbiyong-product.webp" alt=""><b>삐용</b></a>
+        <a href="#gabolle"><img src="./assets/media/gabolle-web-mobile.webp" alt=""><b>가볼래</b></a>
+        <a href="#robotable"><img src="./assets/media/robotable-story-poster.jpg" alt=""><b>로보터블 연계</b></a>
+        <a href="#axmap"><img src="./assets/media/axmap-cli-poster.webp" alt=""><b>axMap</b></a>
+      </div></nav>
+    </div>
+    <div class="mi-foot"><small>네 개의 프로젝트</small><button type="button">대표 작업 보기 ↓</button></div>
+  </div></div>
+</section>
       <div class="pin">
         <p class="kicker">Selected work · 2026</p>
         <h2 id="work-title" class="big">순찰 로봇, 여행 앱, 영상 라벨링. <span class="dim">분야는 달라도 푸는 방식은 같았습니다.</span></h2>
