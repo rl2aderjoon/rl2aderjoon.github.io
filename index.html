@@ -121,8 +121,8 @@ html:has(.site-menu[open]){overflow:hidden}
 .h-stats{position:absolute;left:var(--gut);bottom:22px;width:calc(var(--cx) - var(--gut) * 2);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gut);opacity:var(--sto,1)}
 .stat b{display:block;font-size:clamp(28px,3vw,46px);font-weight:500;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums}
 .stat span{display:block;font-size:12px;color:var(--mute);margin-top:8px;line-height:1.4}
-.h-card{position:absolute;left:calc(var(--cx) + var(--gut));top:calc(var(--cy) + var(--gut));right:var(--gut);bottom:var(--gut);overflow:hidden;background:#fff;opacity:var(--co,1);transform:scale(var(--cs,1));transform-origin:50% 60%}
-.h-card video{width:100%;height:100%;object-fit:contain;background:#faf9f5}
+.h-card{position:absolute;left:calc(var(--cx) + var(--gut));top:calc(var(--cy) + var(--gut));right:var(--gut);bottom:var(--gut);overflow:hidden;background:transparent;opacity:var(--co,1);transform:scale(var(--cs,1));transform-origin:50% 60%}
+.h-card video{width:100%;height:100%;object-fit:contain;object-position:center;background:transparent}
 .h-say{position:absolute;left:calc(var(--cx) + var(--gut));right:6vw;top:calc(var(--cy) + var(--gut));bottom:var(--gut);display:flex;flex-direction:column;justify-content:center;gap:5vh;opacity:var(--sy,0);pointer-events:none}
 html:not(.static) .h-say:not([data-visible]){visibility:hidden;content-visibility:hidden}
 .h-say p{font-size:clamp(24px,3vw,52px);line-height:1.18;letter-spacing:-.045em;font-weight:600}
@@ -548,7 +548,7 @@ html.static .shot img,html.static .shot video{transform:none}
       <div class="stat"><b>350억+</b><span>최근 3개월 AI 토큰 사용량</span></div>
     </div>
     <figure class="h-card">
-      <video src="./assets/media/bbiyong-maze-lidar.mp4" poster="./assets/media/bbiyong-maze-lidar.jpg" muted loop playsinline autoplay preload="metadata" aria-label="삐용의 박스 미로 주행 영상과 박스 및 뒤쪽 커튼 배치를 바탕으로 재현한 2D LiDAR 지도"></video>
+      <video src="./assets/media/bbiyong-maze-pair.webm" poster="./assets/media/bbiyong-maze-pair.webp" muted loop playsinline autoplay preload="metadata" aria-label="삐용의 박스 미로 주행 영상과 박스 및 뒤쪽 커튼 배치를 바탕으로 재현한 2D LiDAR 지도"></video>
     </figure>
     </div>
     <div class="h-say">
