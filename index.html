@@ -635,7 +635,7 @@ html.static .shot img,html.static .shot video{transform:none}
       </dl>
       <div class="media two-eq patrol-pair">
         <figure class="shot"><video src="./assets/media/bbiyong-avoid.mp4" poster="./assets/media/bbiyong-avoid-poster.jpg" muted loop playsinline preload="none" aria-label="로봇이 박스 장애물을 피해 주행하는 영상"></video><figcaption>장애물 회피 주행 · 순찰 누적 기록 19회 도달 / 실패 0회</figcaption></figure>
-        <figure class="shot"><video src="./assets/media/bbiyong-figure-eight.mp4?v=2" poster="./assets/media/bbiyong-figure-eight.jpg?v=2" muted loop playsinline preload="none" aria-label="두 박스를 8자로 돌며 거리 관측을 누적해 빈 공간과 장애물을 그리는 2D LiDAR 재현"></video><figcaption>8자 주행 · 2D LiDAR 지도 생성 재현</figcaption></figure>
+        <figure class="shot"><video src="./assets/media/bbiyong-figure-eight.mp4?v=3" poster="./assets/media/bbiyong-figure-eight.jpg?v=3" muted loop playsinline preload="none" aria-label="원본 영상에서 관측한 삐용 위치에 맞춰 재현한 이동선과 LiDAR 지도"></video><figcaption>8자 코스 · 영상에서 확인한 이동선과 LiDAR 재현</figcaption></figure>
       </div>
       <div class="media two-eq">
         <figure class="shot"><img src="./assets/media/bbiyong-orincar_assembled.jpg" alt="직접 설계한 로봇 차체 3D 렌더" loading="lazy"><figcaption>직접 설계한 3단 차체 · OpenSCAD / Python CAD</figcaption></figure>
@@ -1201,7 +1201,55 @@ html.static .shot img,html.static .shot video{transform:none}
   const vio = new IntersectionObserver(entries => {
     for (const e of entries) e.isIntersecting ? e.target.play().catch(() => {}) : e.target.pause();
   }, { threshold: .2 });
-  $$('video:not(.project-preview)').forEach(v => vio.observe(v));
+  // The camera supplies the clock for both panels, including when only the map is visible.
+  const patrolPair = $('.patrol-pair');
+  const [camera, mapReplay] = patrolPair.querySelectorAll('video');
+  let pairVisible = false;
+  function alignPatrol(force = false) {
+    if (mapReplay.readyState < 1 || mapReplay.seeking) return;
+    if (force || Math.abs(camera.currentTime - mapReplay.currentTime) > 0.05) {
+      mapReplay.currentTime = camera.currentTime;
+    }
+  }
+  function startPatrol() {
+    if (!pairVisible || camera.readyState < 3 || mapReplay.readyState < 3) return;
+    alignPatrol();
+    camera.play().catch(() => {});
+    mapReplay.play().catch(() => {});
+  }
+  for (const video of [camera, mapReplay]) {
+    video.addEventListener('canplay', startPatrol);
+    video.addEventListener('waiting', () => {
+      camera.pause();
+      mapReplay.pause();
+    });
+  }
+  camera.addEventListener('seeked', () => alignPatrol(true));
+  if (camera.requestVideoFrameCallback) {
+    const onFrame = () => {
+      alignPatrol();
+      camera.requestVideoFrameCallback(onFrame);
+    };
+    camera.requestVideoFrameCallback(onFrame);
+  } else {
+    camera.addEventListener('timeupdate', () => alignPatrol());
+  }
+  new IntersectionObserver(([entry]) => {
+    pairVisible = entry.isIntersecting;
+    if (pairVisible) {
+      for (const video of [camera, mapReplay]) {
+        if (video.networkState === HTMLMediaElement.NETWORK_EMPTY || video.preload === 'none') {
+          video.preload = 'auto';
+          video.load();
+        }
+      }
+      startPatrol();
+    } else {
+      camera.pause();
+      mapReplay.pause();
+    }
+  }).observe(patrolPair);
+  $$('video:not(.project-preview)').filter(v => !patrolPair.contains(v)).forEach(v => vio.observe(v));
   $$('.project-preview').forEach(preview => {
     const row = preview.closest('.proj');
     let inViewport = false;
