@@ -85,10 +85,10 @@
       if (!visible || document.hidden) return;
       const start = performance.now();
       function advance(now) {
-        const time = clamp((now - start) / 6200);
+        const time = ((now - start) % 6200) / 6200;
         const step = clamp((time - .4) / .21);
         render(time, step * step * (3 - 2 * step));
-        if (time < 1) frame = requestAnimationFrame(advance);
+        frame = requestAnimationFrame(advance);
       }
       frame = requestAnimationFrame(advance);
     }
