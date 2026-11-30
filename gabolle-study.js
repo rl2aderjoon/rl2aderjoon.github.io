@@ -32,9 +32,8 @@ function draw(n,t){
   if(after===previousMapPhase)return;
   previousMapPhase=after;
   el.classList.toggle('show-mix',after);
-  el.querySelector('.phase').textContent=after?'추천 후보 배분 예시':'구·군별 장소 구성';
-  el.querySelector('.chosen').textContent=after?'선택 유형':'명소·문화·레포츠';
-  el.querySelector('.key').textContent=after?'예시 목표 · 식사 15%, 카페 5%, 선택 유형 70%, 나머지 10%':'관광공사 TourAPI 수집 장소 649곳 기준';
+  el.querySelector('.phase').textContent=after?'추천 후보 배분 예시':'모두 식당인 경우';
+  el.querySelector('.key').textContent=after?'선택 유형 70% · 식당 10% · 카페 10% · 기타 10%':'식당에 후보가 몰린 상황을 단순화한 예시';
  }
 }
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
