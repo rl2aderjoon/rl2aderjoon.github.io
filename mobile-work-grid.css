@@ -27,3 +27,25 @@ body:has(.case-transition) {overflow-x:clip}
 .case-transition + .case,#work + .case {padding-top:24px}
 
 .case-transition::after {content:"";display:block;height:95svh}
+
+/* Begin the return precisely when the bottom of the case reaches the viewport. */
+.case-transition.page-return {margin-top:-100svh;background:transparent;pointer-events:none}
+.page-return .mobile-work-grid {visibility:hidden}
+.page-return.return-visible {background:rgb(20 20 18 / var(--return-grid));pointer-events:auto}
+.page-return.return-visible .mobile-work-grid {visibility:visible;opacity:var(--return-grid)}
+.page-return::after {height:155svh}
+.return-slot {visibility:hidden}
+.case.page-returning {
+  z-index:2;pointer-events:none;
+  transform-origin:0 var(--return-origin);
+  transform:var(--return-transform);
+  clip-path:inset(var(--return-origin) 0 0);
+  opacity:var(--return-opacity);
+  background:var(--bg);
+}
+.case.page-returning[data-theme="dark"] {
+  --bg:#111;--fg:#f1f1ee;--fg-2:#cfcfcb;--mute:#8a8a86;--line:#2e2e2e;color:var(--fg);
+}
+.case.page-returning[data-theme="light"] {
+  --bg:#e8e8e6;--fg:#121212;--fg-2:#3a3a38;--mute:#7c7c78;--line:#c9c9c5;color:var(--fg);
+}

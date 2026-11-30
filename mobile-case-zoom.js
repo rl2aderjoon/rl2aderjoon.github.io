@@ -7,17 +7,49 @@
   let scheduled = false;
   const clamp = value => Math.max(0, Math.min(1, value));
 
+  // Keep the actual article in flow. Its last visible screen scales into the
+  // card, so reversing the scroll restores the same nodes and reading position.
+  function returnPage(scene, top, progress, nextAmount) {
+    const {page, wrap, slot} = scene;
+    if (!page) return;
+    if (top >= 0 || wrap.getBoundingClientRect().bottom < 0) {
+      page.classList.remove('page-returning');
+      wrap.classList.remove('return-visible');
+      return;
+    }
+    wrap.classList.add('return-visible');
+    page.classList.add('page-returning');
+    const fraction = clamp(progress / .34);
+    const q = reduced.matches ? Number(fraction >= .5) : fraction * fraction * (3 - 2 * fraction);
+    const screen = -parseFloat(getComputedStyle(wrap).marginTop);
+    const height = page.offsetHeight;
+    const target = slot.getBoundingClientRect();
+    const width = page.offsetWidth;
+    const finalScale = Math.min(target.width / width, target.height / screen);
+    const scale = 1 + (finalScale - 1) * q;
+    const left = wrap.getBoundingClientRect().left;
+    const x = (target.left - left + (target.width - width * finalScale) / 2) * q;
+    const y = (target.top + (target.height - screen * finalScale) / 2) * q - top;
+    page.style.setProperty('--return-origin', (height - screen) + 'px');
+    page.style.setProperty('--return-transform', 'translate(' + x + 'px,' + y + 'px) scale(' + scale + ')');
+    page.style.setProperty('--return-opacity', 1 - nextAmount);
+    wrap.style.setProperty('--return-grid', q);
+  }
+
   function render() {
     scheduled = false;
     for (const [index, scene] of scenes.entries()) {
       const {wrap, nav, grid, cards} = scene;
       const rect = wrap.getBoundingClientRect();
-      if (rect.bottom < 0 || rect.top > innerHeight) continue;
+      if (rect.bottom < 0 || rect.top > innerHeight) {
+        if (scene.page?.classList.contains('page-returning')) returnPage(scene, rect.top, 0, 0);
+        continue;
+      }
       const progress = clamp((8 - rect.top) / Math.max(1, wrap.offsetHeight - nav.offsetHeight));
-      const returning = index > 0 && progress < .32;
-      const active = returning ? index - 1 : index;
-      const fraction = returning ? 1 - clamp(progress / .32) : clamp((progress - (index ? .55 : .18)) / (index ? .42 : .78));
+      const active = index;
+      const fraction = clamp((progress - (index ? .55 : .18)) / (index ? .42 : .78));
       const amount = reduced.matches ? Number(fraction >= .8) : fraction * fraction * (3 - 2 * fraction);
+      returnPage(scene, rect.top, progress, amount);
       cards.forEach((card, i) => {
         const selected = i === active;
         card.style.opacity = selected ? 1 : 1 - amount;
@@ -63,7 +95,8 @@
   function setup() {
     if (scenes.length) {
       scenes[0].wrap.before(original);
-      for (const {wrap, nav, cards} of scenes) {
+      for (const {wrap, nav, cards, page} of scenes) {
+        page?.classList.remove('page-returning');
         nav.removeEventListener('click', navigate);
         for (const card of cards) {
           card.removeAttribute('style');
@@ -89,7 +122,13 @@
       wrap.append(nav);
       const grid = nav.querySelector('.mi-grid');
       const cards = [...grid.querySelectorAll('a')];
-      scenes.push({wrap, nav, grid, cards});
+      const page = articles[index - 1];
+      const slot = page ? cards[index - 1].querySelector('img') : null;
+      if (page) {
+        wrap.classList.add('page-return');
+        slot.classList.add('return-slot');
+      }
+      scenes.push({wrap, nav, grid, cards, page, slot});
       nav.addEventListener('click', navigate);
     });
     render();
