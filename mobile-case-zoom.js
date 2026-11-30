@@ -25,12 +25,14 @@
     const height = page.offsetHeight;
     const target = slot.getBoundingClientRect();
     const width = page.offsetWidth;
-    const finalScale = Math.min(target.width / width, target.height / screen);
+    const finalScale = target.width / width;
     const scale = 1 + (finalScale - 1) * q;
     const left = wrap.getBoundingClientRect().left;
-    const x = (target.left - left + (target.width - width * finalScale) / 2) * q;
-    const y = (target.top + (target.height - screen * finalScale) / 2) * q - top;
-    page.style.setProperty('--return-origin', (height - screen) + 'px');
+    const x = (target.left - left) * q;
+    // Keep the bottom of the reading viewport as the crop moves into the card.
+    const cropShift = (screen - target.height / finalScale) * q;
+    const y = target.top * q - top - cropShift;
+    page.style.setProperty('--return-origin', (height - screen + cropShift) + 'px');
     page.style.setProperty('--return-transform', 'translate(' + x + 'px,' + y + 'px) scale(' + scale + ')');
     page.style.setProperty('--return-opacity', 1 - nextAmount);
     wrap.style.setProperty('--return-grid', q);
@@ -133,6 +135,8 @@
     });
     render();
   }
+  const layoutObserver = new ResizeObserver(schedule);
+  articles.forEach(article => layoutObserver.observe(article));
   mobile.addEventListener('change', setup);
   reduced.addEventListener('change', schedule);
   window.addEventListener('resize', schedule);
