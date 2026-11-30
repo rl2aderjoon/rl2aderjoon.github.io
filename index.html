@@ -9,8 +9,8 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 fill=%22%23121212%22/%3E%3Crect x=%226%22 y=%228%22 width=%2220%22 height=%224%22 fill=%22%23fff%22/%3E%3Crect x=%226%22 y=%2214%22 width=%2214%22 height=%224%22 fill=%22%23fff%22/%3E%3Crect x=%226%22 y=%2220%22 width=%2220%22 height=%224%22 fill=%22%23fff%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="./mobile-intro.css" media="(max-width: 900px)">
-<script defer src="./mobile-intro.js"></script>
+<link rel="stylesheet" href="./mobile-intro.css?v=grid1" media="(max-width: 900px)">
+<script defer src="./mobile-intro.js?v=grid1"></script>
 <link rel="stylesheet" href="./activity.css?v=2">
 <link rel="stylesheet" href="./gabolle-study.css?v=3">
 <script defer src="./activity.js?v=2"></script>
@@ -398,30 +398,25 @@ html.static .shot img,html.static .shot video{transform:none}
 </style>
 <script>
   if (matchMedia('(max-width:900px), (prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('static');
-  if (matchMedia('(max-width: 900px)').matches && !location.hash && 'HTMLDialogElement' in window) {
-    const root = document.documentElement;
-    root.classList.add('mobile-intro-pending');
-    setTimeout(() => root.classList.remove('mobile-intro-pending'), 1000);
-  }
 </script>
 </head>
 <body>
 
-<dialog class="mobile-intro" aria-labelledby="mobile-intro-title">
-  <div class="mobile-intro__bar">
-    <h2 class="mobile-intro__title" id="mobile-intro-title" tabindex="-1" autofocus>JANG HYOJOON</h2>
-    <button type="button" class="mobile-intro__skip">건너뛰기</button>
-  </div>
-  <div class="mobile-intro__body">
-    <p class="mobile-intro__caption">SELECTED WORK / 2026</p>
-    <ol class="mobile-intro__metrics" aria-label="주요 지표"></ol>
-  </div>
-  <div class="mobile-intro__footer">
-    <span class="mobile-intro__count" aria-live="polite"></span>
-    <span class="mobile-intro__progress" aria-hidden="true"></span>
-    <button type="button" class="mobile-intro__next">다음 ↓</button>
-  </div>
-</dialog>
+<section class="mobile-intro" hidden aria-label="모바일 포트폴리오">
+  <div class="mi-pin"><div class="mi-inner">
+    <div class="mi-bar"><b>장효준</b><small>PORTFOLIO / 2026</small></div>
+    <div class="mi-area">
+      <div class="mi-cover"><small>HYOJOON JANG</small><h2>추천 시스템부터<br>로봇 제어까지</h2><img src="./assets/media/bbiyong-product.webp" alt="삐용 순찰 로봇"><p>자율 순찰 로봇, 개인화 여행 추천,<br>영상 분석과 AI 협업 도구를 만들었습니다.</p></div>
+      <nav class="mi-work" aria-label="대표 작업"><small>SELECTED WORK / 2026</small><h2>대표 작업</h2><div class="mi-grid">
+        <a href="#bbiyong"><img src="./assets/media/bbiyong-product.webp" alt=""><b>삐용</b></a>
+        <a href="#gabolle"><img src="./assets/media/gabolle-web-mobile.webp" alt=""><b>가볼래</b></a>
+        <a href="#robotable"><img src="./assets/media/robotable-story-poster.jpg" alt=""><b>로보터블 연계</b></a>
+        <a href="#axmap"><img src="./assets/media/axmap-cli-poster.webp" alt=""><b>axMap</b></a>
+      </div></nav>
+    </div>
+    <div class="mi-foot"><small>네 개의 프로젝트</small><button type="button">대표 작업 보기 ↓</button></div>
+  </div></div>
+</section>
 
 <div class="vline" aria-hidden="true"></div>
 <div class="hline" aria-hidden="true"></div>
@@ -705,12 +700,11 @@ html.static .shot img,html.static .shot video{transform:none}
           <figure aria-label="부산 지도에서 식당에 몰린 후보가 네 유형으로 나뉘는 예시"><div class="cap">일정에 넣을 장소 후보</div><strong class="phase">모두 식당인 경우</strong>
             <div class="busan-dots"><img src="./assets/media/gabolle-busan-source.webp?v=3" alt="주황색 점 1,020개로 그린 부산" loading="lazy"><img src="./assets/media/gabolle-busan-mix.webp?v=3" alt="" loading="lazy"></div>
             <small class="legend"><span>식당</span><span>카페</span><span class="chosen">선택 유형</span><span>기타</span></small>
-            <small class="key">식당에 후보가 몰린 상황을 단순화한 예시</small><small>후보 구성 예시 · 1,020개 점. 경계 © OpenStreetMap 기여자</small>
           </figure>
           <div><h4>방문할 수 있는 장소 대부분이 식당이라 코스도 식당에 치우쳤습니다</h4><p><b>원인</b>광안리·해운대에서 추천할 수 있는 식당은 1,074곳인 반면 자연 명소는 10곳이었습니다. 식당에는 인기도와 예산 점수까지 더해져, 바다와 자연을 함께 골라도 식당이 추천 목록을 채웠습니다.</p><p><b>접근</b>하루 세 끼를 먹고 중간에 카페 한두 곳에 들르는 여행을 떠올렸습니다. 나머지 시간에 가고 싶은 곳도 후보에 남도록, 여행자가 고른 장소 유형에 후보의 70%를 나눠 배정했습니다.</p><p><b>결과</b>식당이나 카페를 따로 고르지 않았을 때도 식사 후보 15%, 카페 후보 5%를 각각 확보하도록 했습니다. 남은 자리는 추천 점수순으로 채웁니다.</p></div>
         </div>
       </section>
-      <script defer src="./gabolle-study.js?v=3"></script>
+      <script defer src="./gabolle-study.js?v=4"></script>
     </article>
 
     <!-- 03 ROBOTABLE -->
@@ -877,7 +871,7 @@ html.static .shot img,html.static .shot video{transform:none}
     <i class="full"></i>
     <i></i><span>Jang</span>
   </div>
-  <div class="legal"><span>© 2026 장효준 · rl2aderjoon</span><a href="#top" style="text-decoration:none">맨 위로 ↑</a></div>
+  <div class="legal"><span>© 2026 장효준 · rl2aderjoon</span><a href="https://www.openstreetmap.org/copyright">지도 경계 © OpenStreetMap 기여자</a><a href="#top" style="text-decoration:none">맨 위로 ↑</a></div>
 </footer>
 
 <script>

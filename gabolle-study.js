@@ -33,7 +33,6 @@ function draw(n,t){
   previousMapPhase=after;
   el.classList.toggle('show-mix',after);
   el.querySelector('.phase').textContent=after?'추천 후보 배분 예시':'모두 식당인 경우';
-  el.querySelector('.key').textContent=after?'선택 유형 70% · 식당 10% · 카페 10% · 기타 10%':'식당에 후보가 몰린 상황을 단순화한 예시';
  }
 }
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
