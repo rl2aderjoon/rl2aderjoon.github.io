@@ -62,8 +62,8 @@
     delete intro.dataset.closing;
     if (!focusMain) return;
 
-    window.scrollTo({ top: 0, behavior: "instant" });
-    const title = document.querySelector(".band-head h1");
+    const title = document.getElementById("mobile-work-title");
+    document.getElementById("work").scrollIntoView({ behavior: "instant" });
     title.tabIndex = -1;
     title.focus({ preventScroll: true });
     title.removeAttribute("tabindex");

@@ -10,13 +10,13 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="./mobile-intro.css?v=metrics" media="(max-width: 900px)">
-<script defer src="./mobile-intro.js?v=metrics"></script>
-<link rel="stylesheet" href="./mobile-work-grid.css" media="(max-width:900px)">
-<script defer src="./mobile-work-grid.js"></script>
+<script defer src="./mobile-intro.js?v=overview"></script>
+<link rel="stylesheet" href="./mobile-work-grid.css?v=overview" media="(max-width:900px)">
 <link rel="stylesheet" href="./activity.css?v=2">
 <link rel="stylesheet" href="./gabolle-study.css?v=3">
 <script defer src="./activity.js?v=2"></script>
 <style>
+@media(min-width:900.01px){.mobile-work-grid{display:none}}
 :root{
   --bg:#e8e8e6; --bg-2:#f2f2f0; --card:#fff; --fg:#121212; --fg-2:#3a3a38; --mute:#7c7c78; --line:#c9c9c5; --dim:#a3a3a0; --ghost:#cdcdc9;
   --signal:#ff5a1f; --gut:24px; --ease:cubic-bezier(.2,.7,.1,1);
@@ -561,21 +561,16 @@ html.static .shot img,html.static .shot video{transform:none}
 
     <!-- WORK: 스크롤하면 행 간격이 벌어지고 하나씩 펼쳐진다 -->
     <section class="work" id="work" data-theme="dark" data-panel-for="work" aria-labelledby="work-title">
-<section class="mobile-work-grid" hidden aria-label="프로젝트 소개">
-  <div class="mi-pin"><div class="mi-inner">
-    <div class="mi-bar"><b>장효준</b><small>PORTFOLIO / 2026</small></div>
-    <div class="mi-area">
-      <div class="mi-cover"><small>HYOJOON JANG</small><h2>추천 시스템부터<br>로봇 제어까지</h2><img src="./assets/media/bbiyong-product.webp" alt="삐용 순찰 로봇"><p>자율 순찰 로봇, 개인화 여행 추천,<br>영상 분석과 AI 협업 도구를 만들었습니다.</p></div>
-      <nav class="mi-work" aria-label="대표 작업"><small>SELECTED WORK / 2026</small><h2>대표 작업</h2><div class="mi-grid">
+      <nav class="mobile-work-grid" aria-labelledby="mobile-work-title">
+        <small>SELECTED WORK / 2026</small>
+        <h2 id="mobile-work-title" tabindex="-1">대표 작업</h2>
+        <div class="mi-grid">
         <a href="#bbiyong"><img src="./assets/media/bbiyong-product.webp" alt=""><b>삐용</b></a>
         <a href="#gabolle"><img src="./assets/media/gabolle-web-mobile.webp" alt=""><b>가볼래</b></a>
         <a href="#robotable"><img src="./assets/media/robotable-story-poster.jpg" alt=""><b>로보터블 연계</b></a>
         <a href="#axmap"><img src="./assets/media/axmap-cli-poster.webp" alt=""><b>axMap</b></a>
-      </div></nav>
-    </div>
-    <div class="mi-foot"><small>네 개의 프로젝트</small><button type="button">대표 작업 보기 ↓</button></div>
-  </div></div>
-</section>
+      </div>
+      </nav>
       <div class="pin">
         <p class="kicker">Selected work · 2026</p>
         <h2 id="work-title" class="big">순찰 로봇, 여행 앱, 영상 라벨링. <span class="dim">분야는 달라도 푸는 방식은 같았습니다.</span></h2>
