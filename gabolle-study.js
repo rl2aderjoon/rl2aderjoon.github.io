@@ -1,9 +1,7 @@
 (()=>{
 const root=document.getElementById('gabolle-study');
 const panels=[...root.querySelectorAll('figure')];
-const cells=panels[3].querySelector('.cells');
-for(let i=0;i<20;i++)cells.append(document.createElement('i'));
-const colors=['#383932','#dc693b','#9c8664','#c7c5bc'];
+let previousMapPhase;
 function draw(n,t){
  const el=panels[n];
  if(n===0){
@@ -31,9 +29,12 @@ function draw(n,t){
   el.querySelector('.first .route-label span').textContent=progress===1?'경로 저장 ✓':'방문 순서 계산';
  }else{
   const after=t>=.42;
-  el.querySelector('.phase').textContent=after?'유형별로 자리 확보':'점수순으로 고른 후보';
-  [...cells.children].forEach((c,i)=>c.style.background=after?colors[i<14?0:i<17?1:i===17?2:3]:colors[1]);
-  el.querySelector('.key').textContent=after?'선택 유형 70% · 식사 15% · 카페 5% · 나머지 10% (배분 예시)':'상위 200곳 중 식당 199곳 · 구성 예시';
+  if(after===previousMapPhase)return;
+  previousMapPhase=after;
+  el.classList.toggle('show-mix',after);
+  el.querySelector('.phase').textContent=after?'추천 후보 배분 예시':'구·군별 장소 구성';
+  el.querySelector('.chosen').textContent=after?'선택 유형':'명소·문화·레포츠';
+  el.querySelector('.key').textContent=after?'예시 목표 · 식사 15%, 카페 5%, 선택 유형 70%, 나머지 10%':'관광공사 TourAPI 수집 장소 649곳 기준';
  }
 }
 const motion=matchMedia('(prefers-reduced-motion: reduce)');

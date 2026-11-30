@@ -8,8 +8,6 @@
 #gabolle-study .track i{display:block;background:#eb6535;height:100%;width:6.4%}
 #gabolle-study small,#gabolle-study .ends{font-size:13px;color:var(--fg-2)}
 #gabolle-study small{display:block;margin-top:12px}
-#gabolle-study .cells{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin-top:12px}
-#gabolle-study .cells i{height:18px;transition:background .45s}
 #gabolle-study .phase{font-size:20px}
 #gabolle-study .route-lane{border-top:1px solid #cfccc4;padding:8px 0;overflow:hidden}
 #gabolle-study .route-label{display:flex;justify-content:space-between;gap:8px;font-size:13px}
@@ -26,5 +24,15 @@
 @media(max-width:600px){
   #gabolle-study .route-label,#gabolle-study .log div{flex-wrap:wrap;gap:0 6px}
   #gabolle-study .route-lane svg{height:auto}
-  #gabolle-study .cells{gap:2px}
 }
+
+#gabolle-study .busan-dots{display:grid;margin:8px 0}
+#gabolle-study .busan-dots img{grid-area:1/1;width:100%;height:auto}
+#gabolle-study .busan-dots img+img{opacity:0;transition:opacity .65s}
+#gabolle-study .show-mix .busan-dots img+img{opacity:1}
+#gabolle-study .legend{display:flex;flex-wrap:wrap;gap:3px 10px}
+#gabolle-study .legend span::before{content:"";display:inline-block;width:.65em;height:.65em;border-radius:50%;margin-right:3px;background:#d95e32}
+#gabolle-study .legend span:nth-child(2)::before{background:#916331}
+#gabolle-study .legend span:nth-child(3)::before{background:#267d76}
+#gabolle-study .legend span:nth-child(4)::before{background:#797580}
+@media(prefers-reduced-motion:reduce){#gabolle-study .busan-dots img{transition:none}}
