@@ -637,8 +637,8 @@ html.static .shot img,html.static .shot video{transform:none}
           </div>
         </div>
         <div class="patrol-row">
-          <figure><figcaption>ESP32 데이터 전송</figcaption><b data-reading>순차 전송</b>
-            <svg viewBox="0 0 260 114" role="img" aria-label="열화상과 바퀴 회전값이 합류해 Orin으로 전송되는 공유 직렬선"></svg><small>■ 열화상　● 바퀴 정보</small></figure>
+          <figure><figcaption>ESP32 데이터 전송</figcaption><b data-reading>최적화 전</b>
+            <svg viewBox="0 0 260 114" role="img" aria-label="열화상과 바퀴 회전값이 합류해 Orin으로 전송되는 공유 직렬선"></svg><small>■ 열화상　● 바퀴 정보 · 전송 순서 예시</small></figure>
           <div><h4>열화상을 읽는 동안 바퀴 정보 전송이 밀렸습니다</h4>
             <p>Orin은 바퀴 회전값을 받을 때마다 위치를 계산하는데, 초당 20회를 목표로 한 갱신이 평균 9.9회에 그쳤고 가장 긴 공백은 0.575초였습니다.</p>
             <p>바퀴 회전을 읽는 엔코더와 열화상 센서는 같은 ESP32에 연결돼 있었습니다. 초기 펌웨어에서는 열화상 한 장을 다 읽어야 바퀴 정보를 보낼 수 있었습니다. 최종 펌웨어에서는 열화상 판독을 별도 코어로 옮기고, 바퀴 정보를 보낼 시간이 가까워지면 열화상 전송을 미루도록 했습니다.</p>
@@ -652,7 +652,7 @@ html.static .shot img,html.static .shot video{transform:none}
           </div>
         </div>
       </section>
-      <script defer src="./patrol-performance.js?v=4"></script>
+      <script defer src="./patrol-performance.js?v=5"></script>
       <p class="note">화재·연기 탐지 모델(YOLO11, mAP50 0.790)은 팀 AI 파트가 학습했습니다. 저는 주행 영상 오탐을 줄이는 파인튜닝·평가 도구를 만들었습니다. 주행 프레임 1,974장에서 모델 교체 후 허공을 사람으로 본 오탐률은 99.5%에서 0%로, 사람 검출 재현율은 97.2%에서 92.2%로 바뀌었습니다.</p>
     </article>
 

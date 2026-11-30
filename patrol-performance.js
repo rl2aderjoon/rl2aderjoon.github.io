@@ -24,27 +24,37 @@
   }
 
   function drawGate(time, optimized) {
-    const phase = (4 * time + .58) % 1;
-    const reading = !optimized && phase < .12;
-    const wheel = optimized ? phase < .68 : phase >= .78;
-    const start = optimized ? (wheel ? 0 : .68) : (wheel ? .78 : .12);
-    const end = optimized ? (wheel ? .68 : 1) : (wheel ? 1 : .78);
-    const color = wheel ? ink : accent;
-    const inlet = wheel ? 72 : 27;
-    let diagram = wire('M8 27 H60 L112 52 M8 72 H60 L112 52 H245', muted);
-    if (!reading) diagram += wire('M8 ' + inlet + ' H60 L112 52 H245', color);
-    diagram += bar(112, 43, 4, 18, reading ? muted : color) + dot(245, 52, 6, reading ? muted : color);
-    if (reading) {
-      diagram += bar(49, 23, 8, 8, accent) + dot(57, 72, 4.5, ink);
-    } else {
-      const x = 8 + 237 * clamp((phase - start) / ((end - start) * .92));
-      const y = inlet + (52 - inlet) * clamp((x - 60) / 52);
-      diagram += wheel ? bar(49, 23, 8, 8, accent) + dot(x, y, 5, ink)
-        : dot(57, 72, 4.5, ink) + bar(x - 5, y - 5, 10, 10, accent);
+    const joinX = 105, exitX = 247;
+    let diagram = wire('M8 31 H65 L105 54 H247 M8 78 H65 L105 54', muted);
+    diagram += label(7, 17, optimized ? '열화상 조각' : '열화상 한 장', accent) +
+      label(7, 101, '바퀴 회전값') + label(exitX, 27, 'Orin 수신', muted, 'end');
+
+    // Evenly spaced symbols illustrate the scheduling order, not a measured packet ratio.
+    const spacing = 58;
+    const offset = (time * 355) % spacing;
+    function laneY(x, inletY) {
+      return inletY + (54 - inletY) * clamp((x - 65) / (joinX - 65));
     }
-    const status = reading ? '열화상 한 장 판독 중' : wheel ? '바퀴 정보 송신' : optimized ? '열화상 조각 송신' : '열화상 한 장 송신';
-    gate.innerHTML = diagram + label(6, 15, '열화상', accent) + label(6, 89, '바퀴 회전값') +
-      label(250, 26, 'Orin 수신', muted, 'end') + label(250, 88, status, ink, 'end');
+    for (let x = 8 + offset; x <= exitX; x += spacing) {
+      diagram += dot(x, laneY(x, 78), 5, ink);
+    }
+    if (optimized) {
+      const chunkOffset = (offset + spacing / 2) % spacing;
+      for (let x = 8 + chunkOffset; x <= exitX; x += spacing) {
+        diagram += bar(x - 3.5, laneY(x, 31) - 3.5, 7, 7, accent);
+      }
+    } else {
+      // A whole thermal frame waits at the inlet; no thermal chunk enters the trunk.
+      const frameX = Math.min(45, 8 + time * 175);
+      diagram += bar(75, 26, 4, 24, accent);
+      for (let row = 0; row < 3; row++) {
+        for (let col = 0; col < 4; col++) {
+          diagram += bar(frameX + col * 6, 23 + row * 6, 5, 5, accent);
+        }
+      }
+    }
+    gate.innerHTML = diagram + label(exitX, 83,
+      optimized ? '바퀴 사이에 조각 전송' : '프레임 전송 대기', optimized ? ink : accent, 'end');
   }
 
   function drawGauge(rate) {
@@ -64,7 +74,7 @@
     (time, mix) => {
       const optimized = mix >= .5;
       drawGate(time, optimized);
-      boardState.textContent = optimized ? '바퀴 우선' : '순차 전송';
+      boardState.textContent = optimized ? '최적화 후' : '최적화 전';
     },
     (time, mix) => {
       const rate = 12.3 - 4.1 * mix;
