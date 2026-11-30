@@ -7,12 +7,38 @@
   let scheduled = false;
   const clamp = value => Math.max(0, Math.min(1, value));
 
+  function undock(scene) {
+    if (!scene.space?.isConnected) return;
+    scene.page.classList.remove('page-docked');
+    scene.wrap.classList.remove('card-docked');
+    scene.space.remove();
+  }
+
+  function dock(scene, target, width, height) {
+    const {page, wrap} = scene;
+    // Reserve the original article footprint before taking it out of flow.
+    if (!scene.space.isConnected) page.before(scene.space);
+    scene.space.style.height = height + 'px';
+    const scale = target.width / width;
+    const crop = height - target.height / scale;
+    page.style.setProperty('--dock-width', width + 'px');
+    page.style.setProperty('--dock-left', target.left + 'px');
+    page.style.setProperty('--dock-top', (target.top - crop) + 'px');
+    page.style.setProperty('--return-origin', crop + 'px');
+    page.style.setProperty('--return-transform', 'scale(' + scale + ')');
+    page.style.setProperty('--return-opacity', '1');
+    wrap.style.setProperty('--return-grid', '1');
+    page.classList.add('page-docked');
+    wrap.classList.add('card-docked');
+  }
+
   // Keep the actual article in flow. Its last visible screen scales into the
   // card, so reversing the scroll restores the same nodes and reading position.
   function returnPage(scene, top, progress, nextAmount) {
     const {page, wrap, slot} = scene;
     if (!page) return;
     if (top >= 0 || wrap.getBoundingClientRect().bottom < 0) {
+      undock(scene);
       page.classList.remove('page-returning');
       wrap.classList.remove('return-visible');
       return;
@@ -21,9 +47,14 @@
     page.classList.add('page-returning');
     const fraction = clamp(progress / .34);
     const q = reduced.matches ? Number(fraction >= .5) : fraction * fraction * (3 - 2 * fraction);
+    const target = slot.getBoundingClientRect();
+    if (q === 1) {
+      dock(scene, target, wrap.clientWidth, page.offsetHeight);
+      return;
+    }
+    undock(scene);
     const screen = -parseFloat(getComputedStyle(wrap).marginTop);
     const height = page.offsetHeight;
-    const target = slot.getBoundingClientRect();
     const width = page.offsetWidth;
     const finalScale = target.width / width;
     const scale = 1 + (finalScale - 1) * q;
@@ -97,7 +128,9 @@
   function setup() {
     if (scenes.length) {
       scenes[0].wrap.before(original);
-      for (const {wrap, nav, cards, page} of scenes) {
+      for (const scene of scenes) {
+        undock(scene);
+        const {wrap, nav, cards, page} = scene;
         page?.classList.remove('page-returning');
         nav.removeEventListener('click', navigate);
         for (const card of cards) {
@@ -130,7 +163,8 @@
         wrap.classList.add('page-return');
         slot.classList.add('return-slot');
       }
-      scenes.push({wrap, nav, grid, cards, page, slot});
+      const space = page ? document.createElement('div') : null;
+      scenes.push({wrap, nav, grid, cards, page, slot, space});
       nav.addEventListener('click', navigate);
     });
     render();

@@ -49,3 +49,17 @@ body:has(.case-transition) {overflow-x:clip}
 .case.page-returning[data-theme="light"] {
   --bg:#e8e8e6;--fg:#121212;--fg-2:#3a3a38;--mute:#7c7c78;--line:#c9c9c5;color:var(--fg);
 }
+
+.case.page-docked {
+  position:fixed;
+  left:var(--dock-left);
+  top:var(--dock-top);
+  width:var(--dock-width);
+}
+.page-docked + .case-transition.card-docked {
+  z-index:3;
+  background:transparent;
+}
+.card-docked .mi-grid a:has(> .return-slot) {background:transparent}
+.card-docked .mi-grid a:has(> .return-slot) b {background:#272724}
+.case.page-docked {padding-top:24px}
