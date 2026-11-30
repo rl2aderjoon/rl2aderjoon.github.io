@@ -202,12 +202,13 @@ html:not(.static) .band-left{opacity:var(--actions-opacity,1)}
 .shot.in{clip-path:inset(0 0 0 0)}
 .shot.in img,.shot.in video{transform:none}
 .shot.contain img{object-fit:contain;background:#fff}
-.gabolle-screens{display:grid;justify-items:center;gap:clamp(18px,3vw,40px);margin-block:24px}
-.gabolle-planner{position:relative;overflow:hidden;aspect-ratio:1300/350;width:min(100%,1000px);margin:0}
-.gabolle-planner img{position:absolute;width:123.076923%;max-width:none;height:auto;left:-11.538462%;top:-46.285714%;display:block}
-.gabolle-phones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:start;gap:clamp(10px,1.5vw,20px);width:min(100%,1200px)}
-@media(max-width:760px){.gabolle-phones{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.gabolle-screens{container-type:inline-size;margin-block:24px}
+.gabolle-phones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:clamp(10px,1vw,20px)}
 .gabolle-phones img{display:block;width:100%;height:auto}
+.gabolle-phones .trip-questions,.gabolle-phones .trip-ready{display:none}
+@container (min-width:800px){.gabolle-phones{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@container (min-width:1200px){.gabolle-phones{grid-template-columns:repeat(5,minmax(0,1fr))}.gabolle-phones .trip-ready{display:block}}
+@container (min-width:1540px){.gabolle-phones{grid-template-columns:repeat(6,minmax(0,1fr))}.gabolle-phones .trip-questions{display:block}}
 .gabolle-field .shot{height:auto;aspect-ratio:3/2}
 .demo-course .shot{height:auto;aspect-ratio:4/3}
 .patrol-pair .shot{height:auto;aspect-ratio:16/11}.patrol-pair .shot video{display:block}
@@ -704,11 +705,12 @@ html.static .shot img,html.static .shot video{transform:none}
         <figure class="shot"><img src="./assets/media/gabolle-gamcheon.webp" alt="감천문화마을에서 함께 걷던 일행이 전망대에 들른 모습" width="1280" height="853" loading="lazy"></figure>
       </div>
       <div class="gabolle-screens">
-        <figure class="gabolle-planner"><img src="./assets/media/gabolle-live-home-desk.jpg" alt="가볼래 웹 홈에서 출발지, 숙소, 날짜, 인원을 입력해 부산 일정을 만드는 화면" width="1600" height="1112" loading="lazy"></figure>
         <div class="gabolle-phones">
           <img src="./assets/media/gabolle-survey-welcome.webp" alt="부산에서 좋았던 곳 세 군데를 묻는 모바일 설문 시작 화면" width="585" height="1347" loading="lazy">
           <img src="./assets/media/gabolle-survey-choice.webp" alt="두 장소의 이동 시간과 비용 등을 비교해 선택하는 설문 화면" width="585" height="1347" loading="lazy">
+          <img class="trip-questions" src="./assets/media/gabolle-trip-questions.webp" alt="여행 일정을 위한 필수 질문에서 이동 방법을 선택하는 화면" width="650" height="1413" loading="lazy">
           <img src="./assets/media/gabolle-trip-confirm.webp" alt="여행 조건을 확인하고 새 추천 코스를 만드는 가볼래 앱 화면" width="650" height="1413" loading="lazy">
+          <img class="trip-ready" src="./assets/media/gabolle-trip-ready.webp" alt="추천 일정 생성이 완료되어 부산행 여행 티켓이 나타난 화면" width="650" height="1413" loading="lazy">
           <img src="./assets/media/gabolle-ios-I1-map.jpg" alt="가볼래 iOS 앱에서 여행 경로와 방문 순서를 보여주는 지도" width="600" height="1304" loading="lazy">
         </div>
       </div>
