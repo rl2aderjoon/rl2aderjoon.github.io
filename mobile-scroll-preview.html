@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>모바일 스크롤 인트로 시안 · 장효준</title>
+<style>
+@font-face {
+  font-family: Pretendard;
+  src: url("./assets/fonts/PretendardVariable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+* { box-sizing: border-box; }
+:root {
+  font-family: Pretendard, system-ui, sans-serif;
+  color: #151514;
+  background: #efefeb;
+  --paper: #e8e8e6;
+  --black: #111110;
+  --light: #f5f5ed;
+  --orange: #ff6a38;
+}
+body { margin: 0; }
+button { font: inherit; cursor: pointer; }
+a { color: inherit; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid #d2481f; outline-offset: 4px; }
+.lab {
+  display: grid; grid-template-columns: minmax(250px, 355px) minmax(0, 390px);
+  justify-content: center; align-items: start; gap: clamp(30px, 7vw, 110px);
+  min-height: 100svh; padding: clamp(24px, 5vh, 60px) 18px;
+}
+.title { margin: 0 0 12px; font-size: clamp(29px, 4vw, 46px); letter-spacing: -.056em; line-height: 1.06; }
+.instructions { color: #545450; margin: 0 0 29px; font-size: 15px; line-height: 1.5; word-break: keep-all; }
+.options { border-top: 1px solid #bdbdb7; }
+.options button {
+  border: 0; border-bottom: 1px solid #bdbdb7; width: 100%; padding: 11px 8px;
+  background: transparent; color: #363631; text-align: left; font-size: 15px; line-height: 1.4;
+}
+.options button[aria-pressed="true"] { background: #171716; color: #fff; }
+.options button:hover:not([aria-pressed="true"]) { background: #e1e1dc; }
+.options button strong { display: block; font-size: 16px; letter-spacing: -.023em; }
+.options button small { color: inherit; opacity: .8; font-size: 12px; }
+.frame { position: relative; min-width: 0; max-width: 390px; width: 100%; justify-self: center; }
+.status { font-size: 14px; margin-block: 0 12px; }
+.phone { position: relative; overflow: hidden; background: var(--black); color: var(--light); border-radius: 23px; border: 1px solid #33332d; }
+.viewport {
+  --screen-height: clamp(500px, 73svh, 760px);
+  position: relative; height: var(--screen-height); overflow-y: auto; overscroll-behavior-y: contain;
+  scroll-snap-type: y proximity; scrollbar-width: thin; scrollbar-color: #626259 #1a1a19;
+}
+.viewport:focus-visible { outline-offset: -3px; }
+.metric, .landing { min-height: var(--screen-height); scroll-snap-align: start; }
+.metric {
+  display: grid; align-content: center; gap: 14px; position: relative; isolation: isolate;
+  padding: 72px 26px 96px; background: var(--black); color: var(--light);
+}
+.eyebrow { color: #b8b8aa; font-size: 11px; font-weight: 650; letter-spacing: .09em; }
+.metric h2 {
+  margin: 0; font-weight: 710; font-size: clamp(58px, 18cqi, 93px); line-height: .95;
+  letter-spacing: -.078em; font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.metric p { margin: 0; font-size: 17px; line-height: 1.3; word-break: keep-all; }
+.phone { container-type: inline-size; }
+.overlay {
+  position: absolute; z-index: 3; inset: 0; pointer-events: none;
+  display: flex; flex-direction: column; justify-content: space-between;
+  padding: 16px 20px 18px;
+}
+.overlay[hidden] { display: none; }
+.rail-top, .rail-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.rail-top { color: #c3c3b5; font-size: 11px; }
+.rail-top strong { letter-spacing: .06em; }
+.rail-top button, .rail-bottom button {
+  pointer-events: auto; border: 1px solid #55554b; border-radius: 20px; color: var(--light);
+  background: #141413; padding: 0 11px; min-height: 35px; font-size: 12px;
+}
+.rail-bottom .step-count { color: #d2d2c5; font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.progress { display: flex; gap: 4px; flex: 1; max-width: 105px; }
+.progress i { height: 2px; flex: 1; background: #626256; }
+.progress i.on { background: var(--light); }
+
+[data-layout="focus"] .metric h2 { font-weight: 745; }
+[data-layout="focus"] .metric.is-current > :not(.history) { animation: fade-in 300ms ease-out both; }
+@keyframes fade-in { from { opacity: .25; transform: translateY(7px); } }
+
+.metric-track { display: grid; }
+.metric-pages, .poster-wall { grid-area: 1 / 1; min-width: 0; }
+.poster-wall { display: none; }
+[data-layout="poster"] .metric { visibility: hidden; }
+[data-layout="poster"] .poster-wall {
+  position: sticky; z-index: 2; top: 0;
+  align-self: start; height: var(--screen-height);
+  display: block; padding: clamp(62px, 11.6vh, 112px) 26px 63px;
+  background: var(--black); color: var(--light);
+}
+.poster-caption { margin: 0 0 clamp(10px, 2.5vh, 25px); color: #b8b8aa; font-size: 11px; font-weight: 650; letter-spacing: .09em; }
+.poster-rows { margin: 0; padding: 0; list-style: none; }
+.poster-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(80px, 30%);
+  align-items: baseline; gap: 8px;
+  padding: clamp(10px, 2vh, 23px) 0; border-top: 1px solid #666659;
+  color: var(--light); text-align: left; opacity: 0; visibility: hidden;
+  transition: opacity 280ms ease-out;
+}
+.poster-row:last-child { border-bottom: 1px solid #666659; }
+.poster-row.is-past { visibility: visible; opacity: .34; }
+.poster-row.is-current { visibility: visible; opacity: 1; }
+.poster-row strong {
+  font-weight: 710; font-size: clamp(35px, 13.6cqi, 67px); line-height: .98;
+  letter-spacing: -.072em; white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+.poster-row span { font-size: clamp(11px, 3.35cqi, 14px); line-height: 1.3; word-break: keep-all; }
+@keyframes slide-in { from { opacity: 0; transform: translateY(27px); } }
+
+[data-layout="count"] .metric::before {
+  content: ""; position: absolute; z-index: -1; inset: 26% 16% 28%; border: 1px solid #49463e;
+  background: repeating-linear-gradient(0deg, transparent 0 31px, #20201b 31px 32px);
+}
+[data-layout="count"] .metric h2 { color: #ffbe9e; }
+[data-layout="count"] .metric p { color: #eee9df; font-size: 15px; }
+
+[data-layout="stack"] .metric { align-content: start; padding-top: 30%; }
+[data-layout="stack"] .metric h2 { color: var(--light); }
+.history { display: none; list-style: none; padding: 0; margin: 22px 0 0; }
+[data-layout="stack"] .history { display: grid; gap: 0; }
+.history li {
+  padding: 8px 0; display: flex; align-items: baseline; justify-content: space-between; gap: 7px;
+  border-top: 1px solid #41413b; font-size: 11px; color: #c1c1b5;
+}
+.history strong { font-size: 14px; color: #e8e8dc; white-space: nowrap; }
+[data-layout="stack"] .metric.is-current h2 { animation: slide-in 330ms ease-out both; }
+
+[data-layout="reveal"] .metric { align-content: center; }
+[data-layout="reveal"] .metric h2 { font-weight: 690; }
+[data-layout="reveal"] .metric::after {
+  content: ""; position: absolute; inset: auto 26px 26% 26px; height: 1px; background: #6c6c64;
+}
+[data-layout="reveal"] .metric:last-child::after {
+  inset: auto 0 0; height: 37%; z-index: -1; background: var(--paper);
+  transform: scaleY(var(--lift, 0)); transform-origin: bottom;
+}
+[data-layout="reveal"] .metric.is-current h2 { animation: uncover 420ms ease-out both; }
+@keyframes uncover { from { clip-path: inset(0 0 100%); } to { clip-path: inset(0); } }
+
+.landing { padding: 20px 17px 45px; background: var(--paper); color: #151514; }
+.landing-top { display: flex; justify-content: space-between; gap: 16px; align-items: start; }
+.landing-top a { display: inline-flex; min-height: 36px; align-items: center; text-decoration: none; font-size: 13px; font-weight: 650; }
+.landing h2 { margin: 30px 0 12px; font-size: clamp(31px, 10.5cqi, 43px); line-height: 1.1; letter-spacing: -.055em; word-break: keep-all; }
+.landing p { color: #434340; font-size: 14px; line-height: 1.5; word-break: keep-all; margin: 0 0 16px; }
+.landing-cta { display: flex; gap: 7px; margin: 0 0 18px; }
+.landing-cta a { padding: 9px 11px; background: #141413; color: white; text-decoration: none; font-size: 12px; }
+.landing-cta a + a { background: transparent; color: #171716; border: 1px solid #b7b7ad; }
+.landing img { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; }
+.landing h3 { font-size: 19px; margin: 27px 0 5px; letter-spacing: -.035em; }
+.work-list { list-style: none; margin: 0; padding: 0; }
+.work-list a { display: block; padding: 9px 0; border-top: 1px solid #bcbcb5; text-decoration: none; font-size: 14px; }
+.work-list a:hover { text-decoration: underline; }
+.frame-links { display: flex; justify-content: space-between; margin-top: 11px; color: #4d4d45; gap: 12px; font-size: 13px; }
+.frame-links button { border: 0; padding: 0; background: none; color: inherit; text-decoration: underline; }
+.frame-links a, .frame-links button { min-height: 36px; text-underline-offset: 3px; }
+.phone-only .lab { display: block; padding: 0; min-height: auto; }
+.phone-only .controls, .phone-only .frame-links { display: none; }
+.phone-only .frame { max-width: none; }
+.phone-only .phone { border: 0; border-radius: 0; }
+.phone-only .viewport { --screen-height: 100dvh; scrollbar-width: none; }
+.phone-only .metric, .phone-only .landing, .phone-only [data-layout="poster"] .poster-wall { padding-inline: max(21px, calc((100vw - 480px) / 2)); }
+.phone-only .overlay { padding-inline: max(18px, calc((100vw - 480px) / 2)); }
+@media (max-width: 700px) {
+  .lab { grid-template-columns: minmax(0, 450px); gap: 20px; }
+  .instructions { margin-bottom: 16px; }
+  .options { display: flex; flex-wrap: wrap; gap: 3px; border: 0; }
+  .options button { width: auto; border: 1px solid #bdbdb7; padding: 7px 8px; }
+  .options button strong { font-size: 13px; }
+  .options button small { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .metric.is-current > :not(.history) { animation: none !important; }
+  .poster-row { transition: none; }
+}
+</style>
+</head>
+<body>
+<main class="lab">
+  <section class="controls" aria-labelledby="lab-title">
+    <h1 class="title" id="lab-title">스크롤 인트로 시안</h1>
+    <p class="instructions">휴대폰 화면에서 짧게 스크롤하거나 다음 버튼을 누르면 지표가 하나씩 나옵니다.</p>
+    <div class="options" role="group" aria-label="인트로 시안 선택">
+      <button type="button" data-choice="focus" aria-pressed="true"><strong>01 한 장씩</strong><small>화면 중간에 왼쪽 정렬된 숫자가 한 장씩 바뀝니다.</small></button>
+      <button type="button" data-choice="poster" aria-pressed="false"><strong>02 타이포 포스터</strong><small>현재 줄만 밝고, 지나간 줄은 어둡게 남습니다.</small></button>
+      <button type="button" data-choice="count" aria-pressed="false"><strong>03 카운트업</strong><small>화면에 들어오면 숫자가 실제 값까지 올라갑니다.</small></button>
+      <button type="button" data-choice="stack" aria-pressed="false"><strong>04 기록 쌓기</strong><small>현재 숫자 아래에 지나온 지표가 작게 남습니다.</small></button>
+      <button type="button" data-choice="reveal" aria-pressed="false"><strong>05 열리는 화면</strong><small>마지막 검은 화면 아래에서 밝은 포트폴리오가 올라옵니다.</small></button>
+    </div>
+  </section>
+  <section class="frame" aria-label="모바일 인터랙션 미리보기">
+    <p class="status" id="load-status" role="status">로컬 포트폴리오를 불러오는 중입니다.</p>
+    <div class="phone" data-layout="focus" hidden>
+      <div class="viewport" role="region" aria-label="모바일 화면. 아래로 스크롤해 순서대로 둘러보기" tabindex="0"></div>
+      <div class="overlay">
+        <div class="rail-top"><strong>JANG HYOJOON</strong><button class="skip" type="button">건너뛰기</button></div>
+        <div class="rail-bottom">
+          <span class="step-count">01 / 04</span>
+          <span class="progress" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <button class="next" type="button">다음 ↓</button>
+        </div>
+      </div>
+    </div>
+    <div class="frame-links" hidden>
+      <button class="restart" type="button">처음부터 다시 보기</button>
+      <a class="phone-link" href="?mobile=1&style=focus">이 시안만 열기 ↗</a>
+    </div>
+  </section>
+</main>
+<template id="metric-template">
+  <section class="metric">
+    <span class="eyebrow" aria-hidden="true"></span>
+    <h2></h2>
+    <p></p>
+    <ul class="history" aria-label="이전에 본 지표"></ul>
+  </section>
+</template>
+<script>
+const phone = document.querySelector(".phone");
+const viewport = document.querySelector(".viewport");
+const overlay = document.querySelector(".overlay");
+const status = document.querySelector("#load-status");
+const controls = [...document.querySelectorAll("[data-choice]")];
+const progress = [...document.querySelectorAll(".progress i")];
+const stepCount = document.querySelector(".step-count");
+const next = document.querySelector(".next");
+const phoneLink = document.querySelector(".phone-link");
+const query = new URL(location.href).searchParams;
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const numberFormat = new Intl.NumberFormat("en-US");
+const template = document.querySelector("#metric-template");
+let metrics = [];
+let stages = [];
+let active = -1;
+let layout = "focus";
+let scrollFrame = 0;
+let counting = 0;
+let posterRows = [];
+let moveTarget = null;
+let wheelDistance = 0;
+let lastWheel = -Infinity;
+let wheelCommitted = false;
+let swipeStart = null;
+const stepThreshold = 54;
+
+if (query.get("mobile") === "1") document.documentElement.classList.add("phone-only");
+
+function makeLink(label, reference, baseUrl) {
+  const link = document.createElement("a");
+  link.textContent = label;
+  link.href = new URL(reference, baseUrl);
+  return link;
+}
+
+function buildLanding(portfolio, baseUrl) {
+  const landing = document.createElement("section");
+  landing.className = "landing";
+  landing.innerHTML = '<div class="landing-top"></div><h2></h2><p></p><div class="landing-cta"></div><img alt="삐용 로봇의 박스 미로 주행 장면"><h3>대표 작업</h3><ul class="work-list"></ul>';
+  const github = portfolio.querySelector(".band .cta");
+  landing.querySelector(".landing-top").append(makeLink("장효준", "#top", baseUrl), makeLink(github.textContent, github.getAttribute("href"), baseUrl));
+  landing.querySelector("h2").textContent = portfolio.querySelector(".band-head h1").textContent.trim();
+  landing.querySelector("p").textContent = portfolio.querySelector(".intro p").textContent.trim();
+  for (const action of portfolio.querySelectorAll(".band .btns a")) {
+    landing.querySelector(".landing-cta").append(makeLink(action.textContent, action.getAttribute("href"), baseUrl));
+  }
+  landing.querySelector("img").src = new URL(portfolio.querySelector(".h-card video").getAttribute("poster"), baseUrl);
+  for (const row of [...portfolio.querySelectorAll(".proj-row")].slice(0, 3)) {
+    const item = document.createElement("li");
+    item.append(makeLink(row.closest(".proj").dataset.name, row.getAttribute("href"), baseUrl));
+    landing.querySelector(".work-list").append(item);
+  }
+  return landing;
+}
+
+function makeStage(metric, index) {
+  const section = template.content.firstElementChild.cloneNode(true);
+  section.setAttribute("aria-label", metric.label + " " + metric.value);
+  section.querySelector(".eyebrow").textContent = "SELECTED WORK / 2026";
+  section.querySelector("h2").textContent = metric.value;
+  section.querySelector("p").textContent = metric.label;
+  for (const past of metrics.slice(0, index)) {
+    const item = document.createElement("li");
+    const value = document.createElement("strong");
+    value.textContent = past.value;
+    item.append(past.label, value);
+    section.querySelector(".history").append(item);
+  }
+  return section;
+}
+
+function buildPoster() {
+  const wall = document.createElement("div");
+  wall.className = "poster-wall";
+  const caption = document.createElement("p");
+  caption.className = "poster-caption";
+  caption.textContent = "SELECTED WORK / 2026";
+  const list = document.createElement("ol");
+  list.className = "poster-rows";
+  posterRows = metrics.map(({ value, label }) => {
+    const row = document.createElement("li");
+    row.className = "poster-row";
+    const number = document.createElement("strong");
+    number.textContent = value;
+    const description = document.createElement("span");
+    description.textContent = label;
+    row.append(number, description);
+    return row;
+  });
+  list.append(...posterRows);
+  wall.append(caption, list);
+  return wall;
+}
+
+function updatePoster(index) {
+  posterRows.forEach((row, i) => {
+    row.classList.toggle("is-past", i < index);
+    row.classList.toggle("is-current", i === index);
+    row.setAttribute("aria-hidden", String(i > index));
+  });
+}
+
+function scrollToStage(index, animate = true) {
+  const top = stages[index].offsetTop;
+  moveTarget = Math.abs(viewport.scrollTop - top) > 2 ? index : null;
+  viewport.scrollTo({
+    top,
+    behavior: animate && !reducedMotion.matches ? "smooth" : "instant",
+  });
+}
+
+function canStep(direction) {
+  return active < metrics.length || (
+    direction < 0 && viewport.scrollTop <= stages[metrics.length].offsetTop + 2
+  );
+}
+
+function step(direction) {
+  if (moveTarget !== null) return;
+  const destination = Math.max(0, Math.min(active + direction, metrics.length));
+  scrollToStage(destination);
+}
+
+function handleWheel(event) {
+  if (!event.deltaY || event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+
+  const now = performance.now();
+  if (now - lastWheel > 155) {
+    wheelDistance = 0;
+    wheelCommitted = false;
+  }
+  lastWheel = now;
+  if (!wheelCommitted && moveTarget === null && !canStep(Math.sign(event.deltaY))) return;
+  event.preventDefault();
+
+  if (wheelCommitted || moveTarget !== null) {
+    wheelCommitted = true;
+    return;
+  }
+
+  const units = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? viewport.clientHeight : 1;
+  wheelDistance += event.deltaY * units;
+  if (Math.abs(wheelDistance) < stepThreshold) return;
+  wheelCommitted = true;
+  step(Math.sign(wheelDistance));
+}
+
+function handleTouchMove(event) {
+  if (!swipeStart || event.touches.length !== 1) return;
+  const touch = event.touches[0];
+  const vertical = swipeStart.y - touch.clientY;
+  const horizontal = swipeStart.x - touch.clientX;
+
+  if (!swipeStart.mode) {
+    if (Math.abs(vertical) < 3 && Math.abs(horizontal) < 3) return;
+    const verticalSwipe = Math.abs(vertical) > Math.abs(horizontal);
+    swipeStart.mode = verticalSwipe && (moveTarget !== null || canStep(Math.sign(vertical))) ? "step" : "native";
+  }
+  if (swipeStart.mode !== "step") return;
+  event.preventDefault();
+  if (swipeStart.committed || Math.abs(vertical) < stepThreshold) return;
+  swipeStart.committed = true;
+  step(Math.sign(vertical));
+}
+
+function select(value) {
+  layout = controls.some(button => button.dataset.choice === value) ? value : "focus";
+  phone.dataset.layout = layout;
+  const pageUrl = new URL(location.href);
+  pageUrl.searchParams.set("style", layout);
+  history.replaceState(null, "", pageUrl);
+  pageUrl.searchParams.set("mobile", "1");
+  phoneLink.href = pageUrl;
+  controls.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.choice === layout)));
+  wheelCommitted = false;
+  wheelDistance = 0;
+  scrollToStage(0, false);
+  active = -1;
+  updateScroll();
+}
+
+function showNumber(index) {
+  const heading = stages[index].querySelector("h2");
+  const value = metrics[index].value;
+  const parts = value.match(/^([^\d]*)([\d,]+)(.*)$/);
+  if (!parts || reducedMotion.matches) return;
+  const [, prefix, digits, suffix] = parts;
+  const total = Number(digits.replaceAll(",", ""));
+  const start = performance.now();
+  const draw = now => {
+    const fraction = Math.min(1, (now - start) / 500);
+    const current = Math.round(total * (1 - (1 - fraction) ** 3));
+    heading.textContent = fraction < 1 ? prefix + numberFormat.format(current) + suffix : value;
+    if (fraction < 1) counting = requestAnimationFrame(draw);
+  };
+  draw(start);
+}
+
+function updateScroll() {
+  if (moveTarget !== null && Math.abs(viewport.scrollTop - stages[moveTarget].offsetTop) <= 2) moveTarget = null;
+  const midpoint = viewport.scrollTop + viewport.clientHeight * .45;
+  const index = stages.findLastIndex(stage => stage.offsetTop <= midpoint);
+  const mainPage = index === metrics.length;
+  const lastMetric = stages[metrics.length - 1];
+  const intoLast = (viewport.scrollTop - lastMetric.offsetTop) / viewport.clientHeight;
+  phone.style.setProperty("--lift", Math.max(0, Math.min(1, (intoLast - .06) * 3.3)));
+  if (index === active) return;
+
+  cancelAnimationFrame(counting);
+  stages.forEach((stage, i) => {
+    stage.classList.toggle("is-current", i === index);
+    if (i < metrics.length) stage.querySelector("h2").textContent = metrics[i].value;
+  });
+  active = index;
+  updatePoster(index);
+  overlay.hidden = mainPage;
+  if (!mainPage) {
+    stepCount.textContent = String(index + 1).padStart(2, "0") + " / " + String(metrics.length).padStart(2, "0");
+    progress.forEach((bar, i) => bar.classList.toggle("on", i <= index));
+    next.textContent = index === metrics.length - 1 ? "포트폴리오 ↓" : "다음 ↓";
+    if (layout === "count") showNumber(index);
+  }
+}
+
+async function load() {
+  const response = await fetch("./");
+  if (!response.ok) throw new Error("Portfolio unavailable");
+  const source = new DOMParser().parseFromString(await response.text(), "text/html");
+  metrics = [...source.querySelectorAll(".h-stats .stat")].map(stat => ({
+    value: stat.querySelector("b").textContent.trim(),
+    label: stat.querySelector("span").innerHTML.replace(/<br\s*\/?>/gi, " ").replace(/<[^>]+>/g, "").trim(),
+  }));
+  if (metrics.length !== 4) throw new Error("Four stats expected");
+
+  stages = [...metrics.map(makeStage), buildLanding(source, response.url)];
+  const track = document.createElement("div");
+  track.className = "metric-track";
+  const pages = document.createElement("div");
+  pages.className = "metric-pages";
+  pages.append(...stages.slice(0, -1));
+  track.append(buildPoster(), pages);
+  viewport.append(track, stages.at(-1));
+  phone.hidden = false;
+  document.querySelector(".frame-links").hidden = false;
+  status.hidden = true;
+  select(query.get("style"));
+  viewport.addEventListener("scroll", () => {
+    cancelAnimationFrame(scrollFrame);
+    scrollFrame = requestAnimationFrame(updateScroll);
+  }, { passive: true });
+  viewport.addEventListener("scrollend", () => {
+    moveTarget = null;
+    updateScroll();
+  });
+  viewport.addEventListener("wheel", handleWheel, { passive: false });
+  viewport.addEventListener("touchstart", (event) => {
+    const touch = event.touches[0];
+    swipeStart = event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : null;
+  }, { passive: true });
+  viewport.addEventListener("touchmove", handleTouchMove, { passive: false });
+  viewport.addEventListener("touchend", () => { swipeStart = null; });
+  viewport.addEventListener("touchcancel", () => { swipeStart = null; });
+  viewport.addEventListener("keydown", (event) => {
+    if (event.target !== viewport) return;
+    const directions = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 };
+    const direction = event.key === " " ? (event.shiftKey ? -1 : 1) : directions[event.key];
+    if (!direction || !canStep(direction)) return;
+    event.preventDefault();
+    step(direction);
+  });
+  window.addEventListener("resize", updateScroll);
+  controls.forEach(button => button.addEventListener("click", () => select(button.dataset.choice)));
+  document.querySelector(".skip").addEventListener("click", () => scrollToStage(metrics.length));
+  document.querySelector(".restart").addEventListener("click", () => scrollToStage(0, false));
+  next.addEventListener("click", () => step(1));
+}
+
+load().catch(() => {
+  status.textContent = "로컬 포트폴리오를 불러오지 못했습니다.";
+});
+</script>
+</body>
+</html>
